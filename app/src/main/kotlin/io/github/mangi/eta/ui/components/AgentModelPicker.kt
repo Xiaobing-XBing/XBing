@@ -48,11 +48,12 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -907,7 +908,7 @@ internal fun ModelBrandMark(
     val logo = modelOrProviderBrandLogoRes(modelId, sourceType)
     if (logo != null) {
         Image(
-            painter = painterResource(logo),
+            bitmap = ImageBitmap.imageResource(logo),
             contentDescription = null,
             contentScale = ContentScale.Fit,
             filterQuality = FilterQuality.High,
