@@ -451,7 +451,7 @@
   <string name="about_update_channel_title">Xiaobing update channel</string>
   <string name="about_update_channel_summary">Tap to join the QQ channel</string>
   <string name="about_update_log_title">Update details</string>
-  <string name="about_update_log_summary">View the 0.0.9 update and full history</string>
+  <string name="about_update_log_summary">View the 0.0.10 update and full history</string>
   <string name="about_github_releases_title">GitHub releases</string>
   <string name="about_github_releases_summary">View version notes and downloads</string>
   <string name="about_source_repo_title">Source repository</string>
@@ -502,6 +502,10 @@
   <string name="update_log_fix_provider_cleanup">Simplified the model provider pages, removed the bonus balance line, and unified title and caption sizes.</string>
   <string name="update_log_add_update_center">Added Check for updates on the About page, with in-app download and browser download.</string>
   <string name="update_log_add_source_repo">Added a source repository entry and switched the update channel to QQ.</string>
+  <string name="update_log_fix_icon_text_scale">Unified brand art and title proportions, matched settings icon and text sizes, and removed the extra tiny tagline from the drawer brand header.</string>
+  <string name="update_log_fix_lossless_images">Switched the splash screen to lossless WebP, recompressed PNG icons without quality loss, and enabled high-quality scaling for brand marks, provider logos, and chat images while keeping their aspect ratios.</string>
+  <string name="update_log_add_ios_motion">Reworked page transitions with a short damped spring and added subtle press scale to the main cards for an iOS-like feel.</string>
+  <string name="update_log_add_startup_update">XBing checks for updates on launch. When a new version is available, a reminder dialog offers in-app download and browser download.</string>
   <string name="update_log_history_title">Version timeline</string>
   <string name="update_log_history_note">All versions from 0.4 onward are kept. New entries are only appended, never removed.</string>
   <string name="update_log_v07_fix_deepseek">Fixed DeepSeek account sign-in.</string>

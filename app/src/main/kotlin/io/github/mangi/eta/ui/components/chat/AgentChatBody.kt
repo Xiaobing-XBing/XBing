@@ -70,6 +70,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.LayerOutsets
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
@@ -1653,9 +1654,10 @@ private fun EmptyChatState(
                                 Image(
                                     painter = painterResource(R.drawable.ic_brand_xbing),
                                     contentDescription = null,
+                                    filterQuality = FilterQuality.High,
                                     modifier = Modifier
-                                        .size(if (isCompactHeight) 40.dp else 50.dp)
-                                        .clip(RoundedCornerShape(15.dp)),
+                                        .size(if (isCompactHeight) 40.dp else 46.dp)
+                                        .clip(RoundedCornerShape(if (isCompactHeight) 13.dp else 14.dp)),
                                 )
                             }
                             Spacer(modifier = Modifier.height(if (isCompactHeight) 2.dp else 6.dp))

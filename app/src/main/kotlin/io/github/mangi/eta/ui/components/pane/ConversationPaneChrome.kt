@@ -45,6 +45,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.LayerOutsets
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
@@ -291,37 +292,25 @@ private fun PaneBrandHeader(modifier: Modifier = Modifier) {
             Image(
                 painter = painterResource(R.drawable.ic_brand_xbing),
                 contentDescription = null,
+                filterQuality = FilterQuality.High,
                 modifier = Modifier
                     .size(42.dp)
                     .clip(RoundedCornerShape(12.dp)),
             )
         }
         Spacer(Modifier.width(10.dp))
-        Column {
-            Text(
-                text = stringResource(R.string.app_name),
-                style = MiuixTheme.textStyles.title3.copy(
-                    fontSize = 21.sp,
-                    lineHeight = 24.sp,
-                    letterSpacing = (-0.35).sp,
-                ),
-                fontWeight = FontWeight.Bold,
-                color = colors.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = stringResource(R.string.xbing_brand_tagline),
-                style = MiuixTheme.textStyles.footnote2.copy(
-                    fontSize = 9.5.sp,
-                    letterSpacing = 0.65.sp,
-                ),
-                fontWeight = FontWeight.SemiBold,
-                color = colors.primary.copy(alpha = 0.90f),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
+        Text(
+            text = stringResource(R.string.app_name),
+            style = MiuixTheme.textStyles.title3.copy(
+                fontSize = 22.sp,
+                lineHeight = 26.sp,
+                letterSpacing = (-0.35).sp,
+            ),
+            fontWeight = FontWeight.SemiBold,
+            color = colors.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 

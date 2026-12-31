@@ -133,7 +133,7 @@ private val SettingsGreen = Color(0xFF21B58A)
 private fun SettingsIcon(symbol: VariableSymbol, tint: Color) {
     Box(
         modifier = Modifier
-            .size(38.dp)
+            .size(34.dp)
             .clip(CircleShape)
             .background(tint.copy(alpha = 0.17f)),
         contentAlignment = Alignment.Center,
@@ -141,7 +141,7 @@ private fun SettingsIcon(symbol: VariableSymbol, tint: Color) {
         Icon(
             painter = rememberSymbolPainter(symbol),
             contentDescription = null,
-            modifier = Modifier.size(20.dp),
+            modifier = Modifier.size(18.dp),
             tint = tint,
         )
     }

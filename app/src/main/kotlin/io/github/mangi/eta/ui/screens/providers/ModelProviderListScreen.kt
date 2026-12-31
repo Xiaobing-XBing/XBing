@@ -20,6 +20,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -84,6 +85,7 @@ import io.github.mangi.eta.ui.components.PreferenceGroupItem
 import io.github.mangi.eta.ui.components.ScaffoldPage
 import io.github.mangi.eta.ui.components.TopBarActionButton
 import io.github.mangi.eta.ui.components.currentGlassOverlayBackdrop
+import io.github.mangi.eta.ui.components.xbingPressScale
 import io.github.mangi.eta.ui.navigation.AppRoute
 import io.github.mangi.eta.ui.navigation.NewProviderType
 import kotlinx.coroutines.Dispatchers
@@ -471,7 +473,7 @@ internal fun ModelProviderListScreen(
                                     Icon(
                                         painter = rememberSymbolPainter(MiuixIcons.Symbol.Key),
                                         contentDescription = null,
-                                        modifier = Modifier.size(22.dp),
+                                        modifier = Modifier.size(20.dp),
                                         tint = MiuixTheme.colorScheme.primary,
                                     )
                                 }
@@ -491,7 +493,7 @@ internal fun ModelProviderListScreen(
                                     Icon(
                                         painter = rememberSymbolPainter(MiuixIcons.Symbol.Add),
                                         contentDescription = null,
-                                        modifier = Modifier.size(22.dp),
+                                        modifier = Modifier.size(20.dp),
                                         tint = MiuixTheme.colorScheme.primary,
                                     )
                                 }
@@ -511,7 +513,7 @@ internal fun ModelProviderListScreen(
                                     Icon(
                                         painter = rememberSymbolPainter(MiuixIcons.Symbol.GlobalVpn),
                                         contentDescription = null,
-                                        modifier = Modifier.size(22.dp),
+                                        modifier = Modifier.size(20.dp),
                                         tint = MiuixTheme.colorScheme.primary,
                                     )
                                 }
@@ -841,6 +843,7 @@ private fun ProviderRow(
     dragHandleModifier: Modifier,
 ) {
     val opacity = if (provider.isEnabled) 1f else 0.6f
+    val interactionSource = remember { MutableInteractionSource() }
     val protocolLabel = provider.effectiveProtocol().listLabel
     val fullSubtitle = listOfNotNull(
         protocolLabel,
@@ -854,11 +857,17 @@ private fun ProviderRow(
     BasicComponent(
         modifier = Modifier
             .fillMaxWidth()
+            .then(if (reordering) Modifier else Modifier.xbingPressScale(interactionSource))
             .then(
                 if (reordering) {
                     Modifier
                 } else {
-                    Modifier.combinedClickable(onClick = onOpen, onLongClick = onDelete)
+                    Modifier.combinedClickable(
+                        interactionSource = interactionSource,
+                        indication = LocalIndication.current,
+                        onClick = onOpen,
+                        onLongClick = onDelete,
+                    )
                 },
             )
             .graphicsLayer { alpha = opacity },

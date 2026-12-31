@@ -55,6 +55,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -794,6 +795,7 @@ private fun UserMessageImageCard(
                 if (onClick != null) R.string.chat_view_image else R.string.chat_image_attachment,
             ),
             contentScale = ContentScale.Crop,
+            filterQuality = FilterQuality.High,
             modifier = Modifier.matchParentSize(),
         )
         if (!assistantOverlay) {

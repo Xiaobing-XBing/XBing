@@ -22,6 +22,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.core.view.WindowInsetsControllerCompat
@@ -148,6 +149,7 @@ class MainActivity : ComponentActivity() {
                         Image(
                             painter = painterResource(R.drawable.splash_xbing),
                             contentDescription = null,
+                            filterQuality = FilterQuality.High,
                             modifier = Modifier.fillMaxSize(),
                             contentScale = ContentScale.Crop,
                         )

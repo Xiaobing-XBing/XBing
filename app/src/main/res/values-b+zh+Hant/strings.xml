@@ -445,7 +445,7 @@
   <string name="about_update_channel_title">小丙更新頻道</string>
   <string name="about_update_channel_summary">點擊加入 QQ 頻道</string>
   <string name="about_update_log_title">更新內容</string>
-  <string name="about_update_log_summary">查看 0.0.9 更新與全部歷史版本</string>
+  <string name="about_update_log_summary">查看 0.0.10 更新與全部歷史版本</string>
   <string name="about_github_releases_title">GitHub 更新</string>
   <string name="about_github_releases_summary">查看版本說明與下載</string>
   <string name="about_source_repo_title">原始碼儲存庫</string>
@@ -496,6 +496,10 @@
   <string name="update_log_fix_provider_cleanup">精簡模型提供商頁面，移除贈金顯示，統一標題和說明文字。</string>
   <string name="update_log_add_update_center">關於頁支援檢查更新，可在軟體內下載或跳轉瀏覽器下載。</string>
   <string name="update_log_add_source_repo">關於頁增加原始碼儲存庫入口，更新頻道改為 QQ 頻道。</string>
+  <string name="update_log_fix_icon_text_scale">統一品牌圖和標題的字級比例，調整設定圖示與文字的視覺大小，並移除側欄品牌處多餘的小字。</string>
+  <string name="update_log_fix_lossless_images">啟動圖改用無損 WebP，PNG 圖示無損壓縮；品牌圖、服務商標識和聊天圖片啟用高品質縮放，保持原始比例，減少縮放模糊。</string>
+  <string name="update_log_add_ios_motion">頁面轉場改為短阻尼彈簧，主卡片加入輕微按壓回彈，手感更接近 iOS。</string>
+  <string name="update_log_add_startup_update">軟體啟動時自動檢查更新；發現新版本會彈出提醒，支援軟體內下載和瀏覽器下載。</string>
   <string name="update_log_history_title">版本時間線</string>
   <string name="update_log_history_note">0.4 起的全部版本均保留，後續只追加，不刪除。</string>
   <string name="update_log_v07_fix_deepseek">修正 DeepSeek 帳號登入失敗。</string>

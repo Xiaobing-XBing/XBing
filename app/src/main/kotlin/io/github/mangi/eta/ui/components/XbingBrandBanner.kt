@@ -6,10 +6,12 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,6 +27,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -32,6 +35,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -56,6 +60,7 @@ internal fun XbingBrandBanner(
     modifier: Modifier = Modifier,
 ) {
     val colors = MiuixTheme.colorScheme
+    val interactionSource = remember { MutableInteractionSource() }
     val shape = RoundedCornerShape(28.dp)
     val glowTransition = rememberInfiniteTransition(label = "xbing_brand_glow")
     val glowAlpha by glowTransition.animateFloat(
@@ -106,7 +111,13 @@ internal fun XbingBrandBanner(
                 ),
                 shape = shape,
             )
-            .clickable(role = Role.Button, onClick = onClick)
+            .xbingPressScale(interactionSource)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = LocalIndication.current,
+                role = Role.Button,
+                onClick = onClick,
+            )
     ) {
         Column(modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp)) {
             Row(
@@ -120,9 +131,10 @@ internal fun XbingBrandBanner(
                     Image(
                         painter = painterResource(R.drawable.ic_brand_xbing),
                         contentDescription = null,
+                        filterQuality = FilterQuality.High,
                         modifier = Modifier
-                            .size(46.dp)
-                            .clip(RoundedCornerShape(14.dp)),
+                            .size(42.dp)
+                            .clip(RoundedCornerShape(13.dp)),
                     )
                     Spacer(Modifier.width(12.dp))
                     Column {
@@ -130,8 +142,9 @@ internal fun XbingBrandBanner(
                             text = stringResource(R.string.app_name),
                             style = MiuixTheme.textStyles.title3.copy(
                                 fontSize = 22.sp,
-                                fontWeight = FontWeight.Normal,
-                                letterSpacing = (-0.4).sp,
+                                lineHeight = 26.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                letterSpacing = (-0.35).sp,
                             ),
                             color = colors.onSurface,
                         )

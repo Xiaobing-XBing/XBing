@@ -359,7 +359,7 @@ private fun AboutIconTile(symbol: VariableSymbol, tint: Color) {
     }
 }
 
-private fun openLink(context: Context, url: String) {
+internal fun openLink(context: Context, url: String) {
     try {
         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
     } catch (_: ActivityNotFoundException) {

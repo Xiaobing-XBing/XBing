@@ -8,6 +8,18 @@
 > This project is licensed under **GPL-3.0**. The license text and third-party notices are in [LICENSE](LICENSE) and [docs/THIRD_PARTY_NOTICES.md](docs/THIRD_PARTY_NOTICES.md).
 > Source repository: [Xiaobing-XBing/XBing](https://github.com/Xiaobing-XBing/XBing) · [Updates and downloads](https://github.com/Xiaobing-XBing/XBing/releases)
 
+## What changed in 0.0.10
+
+### Fixes
+
+- Unified brand art and title proportions, matched settings icon and text sizes, and removed the extra tiny tagline from the drawer brand header.
+- Switched the splash screen to lossless WebP, recompressed PNG icons without quality loss, and enabled high-quality scaling for brand marks, provider logos, and chat images while keeping their aspect ratios.
+
+### Added
+
+- Reworked page transitions with a short damped spring and added subtle press scale to the main cards for an iOS-like feel.
+- XBing checks for updates on launch and shows a reminder dialog with in-app and browser download options when a new version is available.
+
 ## What changed in 0.0.9
 
 ### Fixes
@@ -103,7 +115,7 @@ When the maintainer manually runs **Build XBing** in GitHub Actions, signing cre
 ## Data and compatibility
 
 - Existing conversations, characters, model settings, and MCP configuration are kept. The Room database name and legacy tables are not renamed.
-- Installing 0.0.9 over an older version preserves app data; do not uninstall first. Its version code is higher than the previous version, so Android treats it as an upgrade. If installation is rejected because the signature differs, back up in Settings → Data backup, then uninstall, reinstall, and import the backup.
+- Installing 0.0.10 over an older version preserves app data; do not uninstall first. Its version code is higher than the previous version, so Android treats it as an upgrade. If installation is rejected because the signature differs, back up in Settings → Data backup, then uninstall, reinstall, and import the backup.
 - Obsolete scheduled-task tables are removed on the first 0.4 launch; no other tables are touched.
 - Internal package names, some preference keys, the database filename, and backend protocol identifiers keep their historical names for old-data and MCP-client compatibility. They are not shown in the interface.
 

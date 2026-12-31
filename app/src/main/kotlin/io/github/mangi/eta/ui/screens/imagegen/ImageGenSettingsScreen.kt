@@ -24,6 +24,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
@@ -667,6 +668,7 @@ private fun ImageGenFeedbackBlock(
                             bitmap = bitmap,
                             contentDescription = stringResource(R.string.imagegen_test_preview_desc),
                             contentScale = ContentScale.Crop,
+                            filterQuality = FilterQuality.High,
                             modifier = Modifier.fillMaxSize(),
                         )
                     } else {

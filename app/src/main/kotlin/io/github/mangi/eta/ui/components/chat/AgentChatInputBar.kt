@@ -61,6 +61,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.graphics.graphicsLayer
@@ -898,6 +899,7 @@ private fun PendingImageStrip(
                         contentDescription = stringResource(R.string.chat_view_image),
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Crop,
+                        filterQuality = FilterQuality.High,
                     )
                 }
                 // 可见圆点保持小巧，触控区放大到右上角 32dp，避免误触缩略图。

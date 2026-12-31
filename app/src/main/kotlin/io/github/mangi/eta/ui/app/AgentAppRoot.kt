@@ -53,7 +53,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.util.fastRoundToInt
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -67,6 +66,7 @@ import io.github.mangi.eta.core.AndroidAgentLogger
 import io.github.mangi.eta.data.model.Project
 import io.github.mangi.eta.data.repository.RuntimeConfigRepository
 import io.github.mangi.eta.ui.screens.about.AboutAuthorScreen
+import io.github.mangi.eta.ui.screens.about.StartupUpdatePrompt
 import io.github.mangi.eta.ui.screens.about.UpdateLogScreen
 import io.github.mangi.eta.ui.screens.settings.AppearanceSettingsScreen
 import io.github.mangi.eta.ui.IncomingShareRequest
@@ -156,7 +156,6 @@ import top.yukonga.miuix.kmp.nav.transition.NavMotion
 import top.yukonga.miuix.kmp.nav.transition.NavSettleSpec
 import top.yukonga.miuix.kmp.nav.transition.NavSwipeDirection
 import top.yukonga.miuix.kmp.nav.transition.NavTransition
-import top.yukonga.miuix.kmp.nav.transition.NavTransitions
 import top.yukonga.miuix.kmp.nav.transition.navGraphicsTransition
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import androidx.compose.runtime.getValue
@@ -1049,7 +1048,7 @@ fun AgentAppRoot(
             val activeSwipeDismiss = LocalAppearanceSettings.current.swipeDismissEnabled
                 .let { enabled -> swipeBackDirection.takeIf { enabled } }
             val systemCornerRadius = rememberNavSystemCornerRadius()
-            val rootNavTransition = if (suppressNavTransition) InstantNavTransition else RootOpaqueSlideTransition
+            val rootNavTransition = if (suppressNavTransition) InstantNavTransition else XbingRootSlideTransition
             val rootNavEffects = if (suppressNavTransition) {
                 NavDisplayEffects.None
             } else {
@@ -1276,7 +1275,7 @@ fun AgentAppRoot(
                                                 val detailTransition = if (suppressDetailTransition) {
                                                     InstantNavTransition
                                                 } else {
-                                                    NavTransitions.MiuixDefault
+                                                    XbingDetailSlideTransition
                                                 }
                                                 val detailEffects = if (suppressDetailTransition) {
                                                     NavDisplayEffects.None
@@ -1702,6 +1701,8 @@ fun AgentAppRoot(
             },
         )
     }
+
+    StartupUpdatePrompt()
 }
 
 private val CorePermissionAttentionIds = setOf(
@@ -1759,19 +1760,6 @@ private data class MessageMutationTarget(
     val messageId: String,
     val laterTurnCount: Int,
 )
-
-// 保持根路由被覆盖页 alpha 恒为 1f（由 NavDisplayEffects.dimAmount 统一叠加黑幕压暗）：
-// 若对含 LayerBackdrop + AGSL 渐进模糊的首页施加 0.9~1.0 alpha，转场结束拆除离屏层会导致深色侧栏颜色/亮度轻微闪跳。
-private val RootOpaqueSlideTransition: NavTransition = navGraphicsTransition(opaqueDepth = 1f) { scope ->
-    val width = scope.layoutSize.width.toFloat()
-    val d = scope.relativeDepth
-    val rtl = scope.layoutDirection == LayoutDirection.Rtl
-    if (d <= 0f) {
-        translationX = ((if (rtl) -1f else 1f) * (-d).coerceIn(0f, 1f) * width).fastRoundToInt().toFloat()
-    } else {
-        translationX = (if (rtl) 1f else -1f) * d.coerceIn(0f, 1f) * width * 0.25f
-    }
-}
 
 private val InstantNavTransition: NavTransition = navGraphicsTransition(
     opaqueDepth = 1f,

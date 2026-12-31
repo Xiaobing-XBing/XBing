@@ -47,6 +47,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
@@ -909,6 +910,7 @@ internal fun ModelBrandMark(
             painter = painterResource(logo),
             contentDescription = null,
             contentScale = ContentScale.Fit,
+            filterQuality = FilterQuality.High,
             modifier = Modifier
                 .size(size)
                 .clip(CircleShape),
