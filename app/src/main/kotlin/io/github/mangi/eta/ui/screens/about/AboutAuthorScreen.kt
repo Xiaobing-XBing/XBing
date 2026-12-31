@@ -46,11 +46,20 @@ import top.yukonga.miuix.kmp.icon.symbol.ChevronForward
 import top.yukonga.miuix.kmp.icon.symbol.Document
 import top.yukonga.miuix.kmp.icon.symbol.Download
 import top.yukonga.miuix.kmp.icon.symbol.Info
+import top.yukonga.miuix.kmp.icon.symbol.NewMessage
 import top.yukonga.miuix.kmp.icon.symbol.PrivacySecurity
+import top.yukonga.miuix.kmp.icon.symbol.ShortVideo
 import top.yukonga.miuix.kmp.symbol.VariableSymbol
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import kotlinx.coroutines.launch
 
+/** 快手、QQ 频道和 GitHub 仓库只作为点击跳转，不在页面上展示地址。 */
+private const val AUTHOR_HOME_URL =
+    "https://v.m.chenzhongtech.com/fw/user/Xiaobing--520?cc=share_qqms&followRefer=151&shareMethod=CARD&kpn=KUAISHOU&subBiz=PROFILE&shareId=19220743245467&shareToken=X-92qAaDp6zQ6BL7&shareResourceType=PROFILE_SELF&shareMode=APP&efid=3xhf97jba8mfb5q&originShareId=19220743245467&appType=21&shareObjectId=4715626181&shareUrlOpened=0&timestamp=1798340803522&qq_aio_chat_type=2"
+private const val UPDATE_CHANNEL_URL = "https://pd.qq.com/s/7qc6h9nfvm?b=9"
+
+private val HomeAccent = Color(0xFFFF6B95)
+private val ChannelAccent = Color(0xFF7C6CFF)
 private val VersionAccent = Color(0xFF2F7DF6)
 private val LicenseAccent = Color(0xFF21B58A)
 
@@ -77,11 +86,25 @@ internal fun AboutAuthorScreen(
         item(key = "author_links") {
             AboutGlassCard {
                 AboutArrowRow(
+                    symbol = MiuixIcons.Symbol.NewMessage,
+                    tint = ChannelAccent,
+                    title = stringResource(R.string.about_update_channel_title),
+                    summary = stringResource(R.string.about_update_channel_summary),
+                    onClick = { openLink(context, UPDATE_CHANNEL_URL) },
+                )
+                AboutArrowRow(
                     symbol = MiuixIcons.Symbol.Document,
                     tint = VersionAccent,
                     title = stringResource(R.string.about_source_repo_title),
                     summary = stringResource(R.string.about_source_repo_summary),
                     onClick = { openLink(context, AppUpdateChecker.REPO_URL) },
+                )
+                AboutArrowRow(
+                    symbol = MiuixIcons.Symbol.ShortVideo,
+                    tint = HomeAccent,
+                    title = stringResource(R.string.about_author_homepage_title),
+                    summary = stringResource(R.string.about_author_homepage_summary),
+                    onClick = { openLink(context, AUTHOR_HOME_URL) },
                 )
             }
         }
