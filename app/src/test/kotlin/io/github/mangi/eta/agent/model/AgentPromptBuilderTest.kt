@@ -93,7 +93,7 @@ class AgentPromptBuilderTest {
                 val identity = messages.systemContents().single { it.contains("<identity>") }
                 assertFalse(messages.systemContents().any { it.contains("你是 Eta") })
                 assertTrue(identity.contains("运行载体：XBing"))
-                assertTrue(identity.contains("Mangi-11/Eta"))
+                assertTrue(identity.contains("基于 Eta 修改"))
                 assertTrue(identity.contains("GPL-3.0"))
                 assertTrue(identity.contains("由小丙维护"))
                 assertTrue(identity.contains("能力以当前设备、权限和工具为准"))

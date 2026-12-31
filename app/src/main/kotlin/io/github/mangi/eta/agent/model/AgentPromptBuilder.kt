@@ -219,7 +219,7 @@ internal object AgentPromptBuilder {
         }
 
         appendLine("<identity>")
-        appendLine("- 运行载体：XBing（基于 Mangi-11/Eta 修改，GPL-3.0 许可证，由小丙维护）。能力以当前设备、权限和工具为准。")
+        appendLine("- 运行载体：XBing（基于 Eta 修改，GPL-3.0 许可证，由小丙维护）。能力以当前设备、权限和工具为准。")
         appendLine("- 当前配置的模型：${JSONObject.quote(config.model)}。被问及所用模型时以此为准，不据别名臆测版本、能力或知识截止日期，也不沿用历史消息中的旧身份。")
         val deviceSummary = deviceProfile?.formatSummary()?.takeIf { it.isNotBlank() } ?: "Android 手机"
         val rootSummary = if (rootAvailable) "Root 已授权" else "Root 未确认"

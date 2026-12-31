@@ -4,7 +4,7 @@
 
 ## 上游项目
 
-XBing 基于 [Mangi-11/Eta](https://github.com/Mangi-11/Eta) 修改，按 GPL-3.0 分发。上游项目及其作者、贡献者的版权和许可证继续有效。对 XBing 的具体修改与维护说明见 [README](../README.md)。
+XBing 基于 [Eta](https://github.com/Mangi-11/Eta) 修改，按 GPL-3.0 分发。上游项目及其作者、贡献者的版权和许可证继续有效。对 XBing 的具体修改与维护说明见 [README](../README.md)。
 
 ## 终端原生组件
 

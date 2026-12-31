@@ -6,7 +6,7 @@ XBing 是一个 Android 手机 AI 助手。用一句话说明目标，模型会�
 
 ## 源码来源
 
-XBing 不是从零开发的。代码来自 [Mangi-11/Eta](https://github.com/Mangi-11/Eta)，由 Eta 的项目作者及贡献者编写；小丙在 Eta 源码上做了修改，并维护这个版本。
+XBing 不是从零开发的。代码来自 [Eta](https://github.com/Mangi-11/Eta)，由 Eta 的项目作者及贡献者编写；小丙在 Eta 源码上做了修改，并维护这个版本。
 
 - 原始代码的版权归 Eta 作者及贡献者所有。
 - 本项目按 **GPL-3.0** 分发，许可证全文见 [LICENSE](LICENSE)。

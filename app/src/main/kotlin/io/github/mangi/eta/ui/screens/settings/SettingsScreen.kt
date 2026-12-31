@@ -800,16 +800,14 @@ private fun SettingsPageContent(
                         }
                     },
                 )
-                if (prefs != null || hasConnectedFramework) {
-                    XbingSwitchPreference(
-                        title = stringResource(R.string.ui_enforce_accessibility_55e838),
-                        summary = stringResource(R.string.settings_enforce_accessibility_summary),
-                        startAction = { SettingsIcon(MiuixIcons.Symbol.Lock, SettingsPurple) },
-                        checked = accessibilityProtectionEnabled,
-                        onCheckedChange = onAccessibilityProtectionToggle,
-                        enabled = prefs != null && !accessibilityProtectionPending,
-                    )
-                }
+                XbingSwitchPreference(
+                    title = stringResource(R.string.ui_enforce_accessibility_55e838),
+                    summary = stringResource(R.string.settings_enforce_accessibility_summary),
+                    startAction = { SettingsIcon(MiuixIcons.Symbol.Lock, SettingsPurple) },
+                    checked = accessibilityProtectionEnabled,
+                    onCheckedChange = onAccessibilityProtectionToggle,
+                    enabled = !accessibilityProtectionPending,
+                )
                 XbingArrowPreference(
                     title = stringResource(R.string.capability_enhancements),
                     startAction = { SettingsIcon(MiuixIcons.Symbol.CoolFeatures, SettingsGreen) },

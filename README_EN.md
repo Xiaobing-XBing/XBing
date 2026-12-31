@@ -6,7 +6,7 @@ XBing is an Android AI assistant. Give it a goal in one sentence, and the model 
 
 ## Source
 
-XBing is not written from scratch. It is based on [Mangi-11/Eta](https://github.com/Mangi-11/Eta), created by the Eta authors and contributors. Xiaobing (小丙) modified that source and maintains this version.
+XBing is not written from scratch. It is based on [Eta](https://github.com/Mangi-11/Eta), created by the Eta authors and contributors. Xiaobing (小丙) modified that source and maintains this version.
 
 - Copyright in the original code remains with the Eta authors and contributors.
 - This project is distributed under **GPL-3.0**. See [LICENSE](LICENSE).

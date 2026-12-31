@@ -5,17 +5,20 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,7 +29,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -38,6 +44,7 @@ import io.github.mangi.eta.ui.components.rememberSymbolPainter
 import io.github.mangi.eta.ui.components.xbingCardFrame
 import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.glass.GlassCard
 import top.yukonga.miuix.kmp.glass.GlassCardDefaults
@@ -57,6 +64,8 @@ import kotlinx.coroutines.launch
 private const val AUTHOR_HOME_URL =
     "https://v.m.chenzhongtech.com/fw/user/Xiaobing--520?cc=share_qqms&followRefer=151&shareMethod=CARD&kpn=KUAISHOU&subBiz=PROFILE&shareId=19220743245467&shareToken=X-92qAaDp6zQ6BL7&shareResourceType=PROFILE_SELF&shareMode=APP&efid=3xhf97jba8mfb5q&originShareId=19220743245467&appType=21&shareObjectId=4715626181&shareUrlOpened=0&timestamp=1798340803522&qq_aio_chat_type=2"
 private const val UPDATE_CHANNEL_URL = "https://pd.qq.com/s/7qc6h9nfvm?b=9"
+private const val THIRD_PARTY_NOTICES_URL =
+    "https://github.com/Xiaobing-XBing/XBing/blob/main/docs/THIRD_PARTY_NOTICES.md"
 
 private val HomeAccent = Color(0xFFFF6B95)
 private val ChannelAccent = Color(0xFF7C6CFF)
@@ -70,7 +79,6 @@ internal fun AboutAuthorScreen(
     onOpenUpdateLog: () -> Unit,
 ) {
     val context = LocalContext.current
-    val version = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"
     val scope = rememberCoroutineScope()
     var checking by remember { mutableStateOf(false) }
     var updateInfo by remember { mutableStateOf<AppUpdateInfo?>(null) }
@@ -80,42 +88,14 @@ internal fun AboutAuthorScreen(
         title = stringResource(R.string.ui_about_author_title),
         onBack = onBack,
     ) {
-        item(key = "author_intro") {
-            AboutIntroCard()
+        item(key = "about_brand") {
+            AboutBrandHeader(BuildConfig.VERSION_NAME)
         }
-        item(key = "author_links") {
-            AboutGlassCard {
-                AboutArrowRow(
-                    symbol = MiuixIcons.Symbol.NewMessage,
-                    tint = ChannelAccent,
-                    title = stringResource(R.string.about_update_channel_title),
-                    summary = stringResource(R.string.about_update_channel_summary),
-                    onClick = { openLink(context, UPDATE_CHANNEL_URL) },
-                )
-                AboutArrowRow(
-                    symbol = MiuixIcons.Symbol.Document,
-                    tint = VersionAccent,
-                    title = stringResource(R.string.about_source_repo_title),
-                    summary = stringResource(R.string.about_source_repo_summary),
-                    onClick = { openLink(context, AppUpdateChecker.REPO_URL) },
-                )
-                AboutArrowRow(
-                    symbol = MiuixIcons.Symbol.ShortVideo,
-                    tint = HomeAccent,
-                    title = stringResource(R.string.about_author_homepage_title),
-                    summary = stringResource(R.string.about_author_homepage_summary),
-                    onClick = { openLink(context, AUTHOR_HOME_URL) },
-                )
-            }
+        item(key = "about_updates_title") {
+            SmallTitle(stringResource(R.string.about_section_updates))
         }
-        item(key = "about_xbing") {
+        item(key = "about_updates") {
             AboutGlassCard {
-                AboutInfoRow(
-                    symbol = MiuixIcons.Symbol.Info,
-                    tint = VersionAccent,
-                    title = stringResource(R.string.about_version_title),
-                    value = version,
-                )
                 AboutArrowRow(
                     symbol = MiuixIcons.Symbol.Download,
                     tint = VersionAccent,
@@ -162,12 +142,54 @@ internal fun AboutAuthorScreen(
                     summary = stringResource(R.string.about_update_log_summary),
                     onClick = onOpenUpdateLog,
                 )
+            }
+        }
+        item(key = "about_project_title") {
+            SmallTitle(stringResource(R.string.about_section_project))
+        }
+        item(key = "about_project") {
+            AboutGlassCard {
+                AboutArrowRow(
+                    symbol = MiuixIcons.Symbol.Document,
+                    tint = VersionAccent,
+                    title = stringResource(R.string.about_source_repo_title),
+                    summary = stringResource(R.string.about_source_repo_summary),
+                    onClick = { openLink(context, AppUpdateChecker.REPO_URL) },
+                )
+                AboutArrowRow(
+                    symbol = MiuixIcons.Symbol.Info,
+                    tint = VersionAccent,
+                    title = stringResource(R.string.about_third_party_title),
+                    summary = stringResource(R.string.about_third_party_summary),
+                    onClick = { openLink(context, THIRD_PARTY_NOTICES_URL) },
+                )
                 AboutArrowRow(
                     symbol = MiuixIcons.Symbol.PrivacySecurity,
                     tint = LicenseAccent,
                     title = stringResource(R.string.about_license_title),
                     summary = stringResource(R.string.about_license_summary),
                     onClick = onOpenLicense,
+                )
+            }
+        }
+        item(key = "about_author_title") {
+            SmallTitle(stringResource(R.string.about_section_author))
+        }
+        item(key = "about_author") {
+            AboutGlassCard {
+                AboutArrowRow(
+                    symbol = MiuixIcons.Symbol.NewMessage,
+                    tint = ChannelAccent,
+                    title = stringResource(R.string.about_update_channel_title),
+                    summary = stringResource(R.string.about_update_channel_summary),
+                    onClick = { openLink(context, UPDATE_CHANNEL_URL) },
+                )
+                AboutArrowRow(
+                    symbol = MiuixIcons.Symbol.ShortVideo,
+                    tint = HomeAccent,
+                    title = stringResource(R.string.about_author_homepage_title),
+                    summary = stringResource(R.string.about_author_homepage_summary),
+                    onClick = { openLink(context, AUTHOR_HOME_URL) },
                 )
             }
         }
@@ -199,43 +221,73 @@ internal fun AboutAuthorScreen(
 }
 
 @Composable
-private fun AboutIntroCard() {
+private fun AboutBrandHeader(versionName: String) {
     val colors = MiuixTheme.colorScheme
     GlassCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp)
-            .padding(top = 8.dp, bottom = 14.dp)
+            .padding(top = 8.dp, bottom = 4.dp)
             .xbingCardFrame(
-                borderColor = colors.primary.copy(alpha = 0.16f),
-                cornerRadius = 28.dp,
+                borderColor = colors.primary.copy(alpha = 0.22f),
+                cornerRadius = 26.dp,
             ),
-        cornerRadius = 28.dp,
-        insideMargin = PaddingValues(horizontal = 18.dp, vertical = 18.dp),
+        cornerRadius = 26.dp,
+        insideMargin = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
         colors = GlassCardDefaults.colors(
             color = colors.surfaceContainer.copy(alpha = 0.84f),
             contentColor = colors.onSurface,
         ),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                text = stringResource(R.string.about_intro_title),
-                style = MiuixTheme.textStyles.title3.copy(
-                    fontSize = 22.sp,
-                    lineHeight = 28.sp,
-                    fontWeight = FontWeight.Normal,
-                ),
-                color = colors.onSurface,
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Image(
+                bitmap = ImageBitmap.imageResource(R.drawable.ic_brand_xbing),
+                contentDescription = null,
+                filterQuality = FilterQuality.High,
+                modifier = Modifier
+                    .size(46.dp)
+                    .clip(RoundedCornerShape(14.dp)),
             )
-            Text(
-                text = stringResource(R.string.about_intro_message),
-                style = MiuixTheme.textStyles.body2.copy(
-                    fontSize = 14.sp,
-                    lineHeight = 22.sp,
-                    fontWeight = FontWeight.Normal,
-                ),
-                color = colors.onSurfaceVariantSummary,
-            )
+            Spacer(Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = stringResource(R.string.app_name),
+                        style = MiuixTheme.textStyles.title3.copy(
+                            fontSize = 22.sp,
+                            lineHeight = 26.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            letterSpacing = (-0.3).sp,
+                        ),
+                        color = colors.onSurface,
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Box(
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .background(colors.primary.copy(alpha = 0.12f))
+                            .padding(horizontal = 8.dp, vertical = 3.dp),
+                    ) {
+                        Text(
+                            text = versionName,
+                            style = MiuixTheme.textStyles.footnote2.copy(
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Medium,
+                            ),
+                            color = colors.primary,
+                        )
+                    }
+                }
+                Spacer(Modifier.height(3.dp))
+                Text(
+                    text = stringResource(R.string.about_source_line),
+                    style = MiuixTheme.textStyles.footnote1.copy(
+                        fontSize = 12.5.sp,
+                        lineHeight = 18.sp,
+                    ),
+                    color = colors.onSurfaceVariantSummary,
+                )
+            }
         }
     }
 }
@@ -287,37 +339,6 @@ private fun AboutArrowRow(
 }
 
 @Composable
-private fun AboutInfoRow(
-    symbol: VariableSymbol,
-    tint: Color,
-    title: String,
-    summary: String? = null,
-    value: String? = null,
-) {
-    BasicComponent(
-        startAction = { AboutIconTile(symbol, tint) },
-        endActions = if (value != null) {
-            {
-                Text(
-                    text = value,
-                    style = MiuixTheme.textStyles.body2.copy(
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Normal,
-                    ),
-                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                    modifier = Modifier.align(Alignment.CenterVertically),
-                )
-            }
-        } else {
-            null
-        },
-        content = {
-            AboutRowText(title, summary)
-        },
-    )
-}
-
-@Composable
 private fun AboutRowText(title: String, summary: String?) {
     Text(
         text = title,
@@ -347,7 +368,7 @@ private fun AboutRowText(title: String, summary: String?) {
 private fun AboutIconTile(symbol: VariableSymbol, tint: Color) {
     Box(
         modifier = Modifier
-            .size(42.dp)
+            .size(34.dp)
             .clip(CircleShape)
             .background(tint.copy(alpha = 0.14f)),
         contentAlignment = Alignment.Center,
@@ -355,7 +376,7 @@ private fun AboutIconTile(symbol: VariableSymbol, tint: Color) {
         Icon(
             painter = rememberSymbolPainter(symbol),
             contentDescription = null,
-            modifier = Modifier.size(22.dp),
+            modifier = Modifier.size(18.dp),
             tint = tint,
         )
     }
