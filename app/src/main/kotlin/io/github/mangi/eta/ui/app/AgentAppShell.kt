@@ -551,6 +551,7 @@ private fun titleForRoute(route: AppRoute?): String = when (route) {
     is AppRoute.SystemEnhance -> stringResource(R.string.route_system_enhancements)
     is AppRoute.Settings -> stringResource(R.string.route_settings)
     is AppRoute.AboutAuthor -> stringResource(R.string.ui_about_author_title)
+    is AppRoute.AboutLicense -> stringResource(R.string.about_license_title)
     is AppRoute.UpdateLog -> stringResource(R.string.update_log_title)
     is AppRoute.SpeechSettings -> stringResource(R.string.speech_settings_title)
     is AppRoute.SpeechRecognition -> stringResource(R.string.speech_recognition_title)

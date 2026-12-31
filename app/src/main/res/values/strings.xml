@@ -24,7 +24,7 @@
   <string name="settings_language">Language</string>
   <string name="settings_language_system">Follow system</string>
   <string name="app_name">XBing</string>
-  <string name="xposed_description">A system-level AI agent that enables Gemini and Circle to Search, and integrates browser, terminal, and device tools.</string>
+  <string name="xposed_description">XBing: an Android AI assistant with browser, terminal, and device tools.</string>
   <string name="agent_accessibility_label">XBing Agent</string>
   <string name="agent_accessibility_description">Read screen content and perform taps, swipes, text input, and other actions to help the agent complete tasks.</string>
   <string name="notification_history_service_label">XBing notification history</string>
@@ -442,10 +442,10 @@
   <string name="ui_add_custom_model_a5ddc0">Add custom model</string>
   <string name="ui_add_attachment_dba9e8">Add attachment</string>
   <string name="ui_clear_all_memory_a43bd3">Clear all memory?</string>
-  <string name="ui_about_author_title">About the author</string>
+  <string name="ui_about_author_title">About XBing</string>
   <string name="about_version_title">Version</string>
-  <string name="about_intro_title">Thank you for using XBing</string>
-  <string name="about_intro_message">I\'m Xiaobing (小丙), and I develop and maintain this project. I\'m not very good at coding, so much of it was learned and improved along the way. If something isn\'t working well, please let me know and I\'ll keep improving it.</string>
+  <string name="about_intro_title">Source attribution</string>
+  <string name="about_intro_message">XBing is a modified version of Mangi-11/Eta. The original code was written by the Eta authors and contributors, who retain its copyright. Xiaobing (小丙) modifies and maintains this version and is not the author of the original project.</string>
   <string name="about_author_homepage_title">Kuaishou · Xiaobing</string>
   <string name="about_author_homepage_summary">Tap to open the Xiaobing homepage</string>
   <string name="about_update_channel_title">Xiaobing update channel</string>
@@ -469,7 +469,9 @@
   <string name="update_download_failed">Could not start the download. Try the browser download.</string>
   <string name="update_download_description">Downloading the XBing update</string>
   <string name="about_license_title">Open-source license</string>
-  <string name="about_license_summary">Xiaobing · GPL-3.0</string>
+  <string name="about_license_summary">Eta authors and contributors · GPL-3.0</string>
+  <string name="about_license_note">XBing is a modified version of Mangi-11/Eta, distributed under GPL-3.0. Copyright in the original code remains with the Eta authors and contributors. Xiaobing (小丙) modifies and maintains this version.</string>
+  <string name="about_license_unavailable">Could not read the license file.</string>
   <string name="about_link_open_failed">Could not open the link</string>
   <string name="update_log_title">Update details</string>
   <string name="update_log_version_label">Current version</string>
@@ -1845,7 +1847,7 @@
   <string name="xbing_home_greeting_day">You\'ve done enough today.</string>
   <string name="xbing_home_greeting_evening">Evening. You don\'t have to be strong.</string>
   <string name="xbing_home_greeting_night">Night. Leave a light on for yourself.</string>
-  <string name="xbing_home_subtitle">One instruction. XBing plans, operates across apps and finishes the whole task.</string>
+  <string name="xbing_home_subtitle">Describe a goal. XBing breaks it into steps and uses available tools within your permissions.</string>
   <string name="xbing_brand_open_about">View about</string>
   <string name="xbing_home_capability_local">On-device tools</string>
   <string name="xbing_home_capability_live">Live progress</string>

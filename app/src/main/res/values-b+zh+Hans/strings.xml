@@ -43,7 +43,7 @@
   <string name="settings_language">语言</string>
   <string name="settings_language_system">跟随系统</string>
   <string name="app_name">XBing</string>
-  <string name="xposed_description">系统级 AI Agent，解锁 Gemini 与一圈即搜，集成浏览器、终端与设备工具</string>
+  <string name="xposed_description">XBing：Android 手机 AI 助手，支持浏览器、终端和设备工具。</string>
   <string name="agent_accessibility_label">XBing Agent</string>
   <string name="agent_accessibility_description">读取屏幕内容并执行点击、滑动、文字输入等操作，协助 Agent 完成任务。</string>
   <string name="notification_history_service_label">XBing 通知历史</string>
@@ -448,10 +448,10 @@
   <string name="ui_add_custom_model_a5ddc0">添加自定义模型</string>
   <string name="ui_add_attachment_dba9e8">添加附件</string>
   <string name="ui_clear_all_memory_a43bd3">清空全部记忆？</string>
-  <string name="ui_about_author_title">关于作者</string>
+  <string name="ui_about_author_title">关于 XBing</string>
   <string name="about_version_title">版本号</string>
-  <string name="about_intro_title">感谢你使用 XBing</string>
-  <string name="about_intro_message">我是小丙，这个项目由我开发和维护。本人不太会写代码，很多东西都是慢慢学、慢慢改出来的。如果哪里做得不好，欢迎反馈，我会继续改进。</string>
+  <string name="about_intro_title">源码来源</string>
+  <string name="about_intro_message">XBing 基于 Mangi-11/Eta 修改。原始代码由 Eta 的项目作者及贡献者编写，版权归他们；小丙负责这个版本的修改和维护，不是原版作者。</string>
   <string name="about_author_homepage_title">快手 · 小丙</string>
   <string name="about_author_homepage_summary">点击前往小丙的主页</string>
   <string name="about_update_channel_title">小丙更新频道</string>
@@ -475,7 +475,9 @@
   <string name="update_download_failed">无法开始下载，请改用浏览器下载</string>
   <string name="update_download_description">正在下载 XBing 更新</string>
   <string name="about_license_title">开源许可</string>
-  <string name="about_license_summary">小丙 · GPL-3.0</string>
+  <string name="about_license_summary">Eta 原作者及贡献者 · GPL-3.0</string>
+  <string name="about_license_note">XBing 基于 Mangi-11/Eta 修改，按 GPL-3.0 分发。原始代码的版权归 Eta 作者及贡献者；小丙负责这个版本的修改和维护。</string>
+  <string name="about_license_unavailable">无法读取许可证文件。</string>
   <string name="about_link_open_failed">无法打开链接</string>
   <string name="update_log_title">更新内容</string>
   <string name="update_log_version_label">当前版本</string>
@@ -1824,7 +1826,7 @@
   <string name="xbing_home_greeting_day">今天也辛苦了。</string>
   <string name="xbing_home_greeting_evening">天暗了，不用急着坚强。</string>
   <string name="xbing_home_greeting_night">夜深了，留一盏灯给自己。</string>
-  <string name="xbing_home_subtitle">一句指令，XBing 自己拆解、跨应用操作并完成整件事。</string>
+  <string name="xbing_home_subtitle">说明目标，XBing 会拆分步骤，并在授权范围内调用工具。</string>
   <string name="xbing_brand_open_about">查看关于</string>
   <string name="xbing_home_capability_local">本机工具</string>
   <string name="xbing_home_capability_live">实时进度</string>

@@ -219,7 +219,7 @@ internal object AgentPromptBuilder {
         }
 
         appendLine("<identity>")
-        appendLine("- 运行载体：XBing（由小丙开发与维护，采用 GPL-3.0 许可证），目标是做出大模型时代真正的 AI 手机体验。深度适配 ColorOS、HyperOS 等 ROM，支持原生电源键唤醒、后台虚拟屏、小布记忆与全方位手机个人上下文。")
+        appendLine("- 运行载体：XBing（基于 Mangi-11/Eta 修改，GPL-3.0 许可证，由小丙维护）。能力以当前设备、权限和工具为准。")
         appendLine("- 当前配置的模型：${JSONObject.quote(config.model)}。被问及所用模型时以此为准，不据别名臆测版本、能力或知识截止日期，也不沿用历史消息中的旧身份。")
         val deviceSummary = deviceProfile?.formatSummary()?.takeIf { it.isNotBlank() } ?: "Android 手机"
         val rootSummary = if (rootAvailable) "Root 已授权" else "Root 未确认"

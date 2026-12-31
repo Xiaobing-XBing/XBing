@@ -66,6 +66,7 @@ import io.github.mangi.eta.core.AndroidAgentLogger
 import io.github.mangi.eta.data.model.Project
 import io.github.mangi.eta.data.repository.RuntimeConfigRepository
 import io.github.mangi.eta.ui.screens.about.AboutAuthorScreen
+import io.github.mangi.eta.ui.screens.about.AboutLicenseScreen
 import io.github.mangi.eta.ui.screens.about.StartupUpdatePrompt
 import io.github.mangi.eta.ui.screens.about.UpdateLogScreen
 import io.github.mangi.eta.ui.screens.settings.AppearanceSettingsScreen
@@ -909,8 +910,12 @@ fun AgentAppRoot(
         secondaryEntry<AppRoute.AboutAuthor>(swipeDismiss, showTopBarBackButton) {
             AboutAuthorScreen(
                 onBack = onPop,
+                onOpenLicense = { onPush(AppRoute.AboutLicense) },
                 onOpenUpdateLog = { onPush(AppRoute.UpdateLog) },
             )
+        }
+        secondaryEntry<AppRoute.AboutLicense>(swipeDismiss, showTopBarBackButton) {
+            AboutLicenseScreen(onBack = onPop)
         }
         secondaryEntry<AppRoute.UpdateLog>(swipeDismiss, showTopBarBackButton) {
             UpdateLogScreen(onBack = onPop)
@@ -1807,6 +1812,7 @@ internal fun AppRoute.isSettingsDetailRoute(): Boolean = when (this) {
     AppRoute.Permissions,
     AppRoute.SystemEnhance,
     AppRoute.AboutAuthor,
+    AppRoute.AboutLicense,
     AppRoute.UpdateLog,
     AppRoute.AppearanceSettings,
     AppRoute.SpeechSettings,

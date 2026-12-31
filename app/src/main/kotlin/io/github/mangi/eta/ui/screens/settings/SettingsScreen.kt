@@ -961,6 +961,7 @@ private fun AppRoute.settingsMasterEntry(): AppRoute? = when (this) {
     -> AppRoute.LinuxEnvironment
 
     AppRoute.AboutAuthor,
+    AppRoute.AboutLicense,
     AppRoute.UpdateLog,
     -> AppRoute.AboutAuthor
     AppRoute.AppearanceSettings -> AppRoute.AppearanceSettings
