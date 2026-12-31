@@ -13,7 +13,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.LaunchedEffect
@@ -22,16 +21,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.FilterQuality
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.imageResource
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import io.github.mangi.eta.R
 import io.github.mangi.eta.agent.mcp.server.EtaMcpServerHost
 import io.github.mangi.eta.agent.runtime.AgentRuntimeService
 import io.github.mangi.eta.agent.voice.EtaAssistantOverlayService
@@ -42,6 +36,7 @@ import io.github.mangi.eta.data.repository.AppearanceSettingsRepository
 import io.github.mangi.eta.ui.app.AgentAppRoot
 import io.github.mangi.eta.ui.app.AgentAppTheme
 import io.github.mangi.eta.ui.app.PredictiveBackController
+import io.github.mangi.eta.ui.app.XbingStartupSplash
 import io.github.mangi.eta.ui.app.installStartupSplash
 import io.github.mangi.eta.ui.screens.mcp.McpHostTouchGuard
 import java.util.Collections
@@ -89,8 +84,8 @@ class MainActivity : ComponentActivity() {
                 var showSplash by remember { mutableStateOf(savedInstanceState == null) }
                 LaunchedEffect(showSplash) {
                     if (showSplash) {
-                        // 0.4：多停留一段，让启动标识完整呈现，不再一闪而过。
-                        delay(1400)
+                        // 分层动画完整呈现后再进入首页，同时避免无谓的长时间等待。
+                        delay(1250)
                         showSplash = false
                     }
                 }
@@ -144,15 +139,11 @@ class MainActivity : ComponentActivity() {
                 }
                     AnimatedVisibility(
                         visible = showSplash,
-                        enter = fadeIn(),
+                        enter = fadeIn(animationSpec = tween(180)),
                         exit = fadeOut(animationSpec = tween(460)),
                     ) {
-                        Image(
-                            bitmap = ImageBitmap.imageResource(R.drawable.splash_xbing),
-                            contentDescription = null,
-                            filterQuality = FilterQuality.High,
+                        XbingStartupSplash(
                             modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Crop,
                         )
                     }
                 }

@@ -40,6 +40,7 @@ import io.github.mangi.eta.agent.terminal.linux.PackageProfileInstallResult
 import io.github.mangi.eta.agent.terminal.linux.PackageProfileInstallStage
 import io.github.mangi.eta.data.repository.LinuxEnvironmentSettingsRepository
 import io.github.mangi.eta.ui.app.launchForegroundExecution
+import io.github.mangi.eta.ui.app.persistSetting
 import io.github.mangi.eta.ui.state.rememberDeviceCapabilities
 import io.github.mangi.eta.ui.app.rememberExecutionNotificationRequest
 import io.github.mangi.eta.ui.components.ScaffoldPage
@@ -291,7 +292,9 @@ internal fun LinuxEnvironmentScreen(
                 onDistributionSelected = { distribution ->
                     if (busyTarget == null && distribution != selectedDistribution) {
                         resultMessage = null
-                        coroutineScope.launch { LinuxEnvironmentSettingsRepository.select(distribution) }
+                        persistSetting(coroutineScope) {
+                            LinuxEnvironmentSettingsRepository.select(distribution)
+                        }
                     }
                 },
                 onBackendSelected = { selectedBackend ->

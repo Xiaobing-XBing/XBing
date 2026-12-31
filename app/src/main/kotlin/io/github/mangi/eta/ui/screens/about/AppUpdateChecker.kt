@@ -1,23 +1,28 @@
 package io.github.mangi.eta.ui.screens.about
 
-import android.app.DownloadManager
 import android.content.Context
-import android.net.Uri
-import android.os.Environment
-import io.github.mangi.eta.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 
 internal data class AppUpdateInfo(
     val versionName: String,
+    val versionCode: Int,
     val releaseNotes: String,
     val apkUrl: String,
     val releaseUrl: String,
+    val apkSha256: String,
+    val signerSha256: String,
+)
+
+private data class UpdateReleaseAsset(
+    val name: String,
+    val url: String,
 )
 
 internal object AppUpdateChecker {
@@ -25,27 +30,75 @@ internal object AppUpdateChecker {
     private const val REPO_NAME = "XBing"
     const val REPO_URL = "https://github.com/$REPO_OWNER/$REPO_NAME"
     const val RELEASES_URL = "$REPO_URL/releases"
+    internal const val RELEASE_ASSET_PREFIX = "$REPO_URL/releases/download/"
     private const val LATEST_RELEASE_API =
         "https://api.github.com/repos/$REPO_OWNER/$REPO_NAME/releases/latest"
+    private const val MAX_MANIFEST_BYTES = 256 * 1024
+    private const val MAX_SIGNATURE_BYTES = 16 * 1024
+    private val RELEASE_TAG_PATTERN = Regex("^[vV][0-9A-Za-z][0-9A-Za-z._+-]*$")
 
-    suspend fun checkForUpdate(currentVersionName: String): Result<AppUpdateInfo?> =
+    suspend fun checkForUpdate(
+        context: Context,
+        currentVersionCode: Int,
+    ): Result<AppUpdateInfo?> =
         withContext(Dispatchers.IO) {
             runCatching {
+                val appContext = context.applicationContext
+                val signerCertificate = AppUpdateSigning.installedCertificate(appContext)
+                val signerSha256 = UpdateManifestVerifier.sha256Hex(signerCertificate.encoded)
                 val latest = fetchLatestRelease()
-                val version = latest.optString("tag_name").trim().removePrefix("v").removePrefix("V")
-                if (version.isBlank()) throw IOException("Missing release tag")
-                if (!isNewer(version, currentVersionName)) {
-                    null
-                } else {
-                    val assets = latest.optJSONArray("assets") ?: JSONArray()
-                    val apkUrl = findApkUrl(assets)
-                    AppUpdateInfo(
-                        versionName = version,
-                        releaseNotes = latest.optString("body").trim(),
-                        apkUrl = apkUrl,
-                        releaseUrl = latest.optString("html_url"),
+                val tag = latest.optString("tag_name").trim()
+                if (!RELEASE_TAG_PATTERN.matches(tag)) throw IOException("Invalid release tag")
+                val versionName = tag.substring(1)
+                val assets = latest.optJSONArray("assets") ?: JSONArray()
+
+                val manifestAsset = findAsset(assets, UPDATE_MANIFEST_ASSET)
+                    ?: throw IOException("Missing update manifest")
+                val signatureAsset = findAsset(assets, UPDATE_MANIFEST_SIGNATURE_ASSET)
+                    ?: throw IOException("Missing update manifest signature")
+                requireOfficialAssetUrl(manifestAsset.url)
+                requireOfficialAssetUrl(signatureAsset.url)
+
+                val manifestBytes = fetchAsset(manifestAsset.url, MAX_MANIFEST_BYTES)
+                val signatureBase64 = String(
+                    fetchAsset(signatureAsset.url, MAX_SIGNATURE_BYTES),
+                    Charsets.UTF_8,
+                )
+                if (!UpdateManifestVerifier.verifySignature(
+                        manifestBytes,
+                        signatureBase64,
+                        signerCertificate.publicKey,
                     )
+                ) {
+                    throw SecurityException("update_manifest_signature_invalid")
                 }
+                val manifest = try {
+                    UpdateManifestVerifier.parseManifest(manifestBytes)
+                } catch (failure: IllegalArgumentException) {
+                    throw IOException("Invalid update manifest", failure)
+                }
+                if (manifest.signerSha256 != signerSha256) {
+                    throw SecurityException("update_signer_mismatch")
+                }
+                if (manifest.versionName != versionName) {
+                    throw IOException("Update manifest version mismatch")
+                }
+                if (manifest.versionCode <= currentVersionCode) {
+                    return@runCatching null
+                }
+
+                val apkAsset = findAsset(assets, manifest.apkFile)
+                    ?: throw IOException("Missing update APK")
+                requireOfficialAssetUrl(apkAsset.url)
+                AppUpdateInfo(
+                    versionName = manifest.versionName,
+                    versionCode = manifest.versionCode,
+                    releaseNotes = manifest.releaseNotes,
+                    apkUrl = apkAsset.url,
+                    releaseUrl = "$RELEASES_URL/tag/$tag",
+                    apkSha256 = manifest.apkSha256,
+                    signerSha256 = manifest.signerSha256,
+                )
             }
         }
 
@@ -69,64 +122,61 @@ internal object AppUpdateChecker {
         }
     }
 
-    private fun findApkUrl(assets: JSONArray): String {
-        var fallback: String? = null
+    private fun findAsset(assets: JSONArray, name: String): UpdateReleaseAsset? {
         for (index in 0 until assets.length()) {
             val asset = assets.optJSONObject(index) ?: continue
-            val name = asset.optString("name")
+            if (asset.optString("name") != name) continue
             val url = asset.optString("browser_download_url")
-            if (!name.endsWith(".apk", ignoreCase = true) || url.isBlank()) continue
-            if (name.startsWith("XBing-", ignoreCase = true)) return url
-            if (fallback == null) fallback = url
+            if (url.isNotBlank()) return UpdateReleaseAsset(name, url)
         }
-        return fallback.orEmpty()
+        return null
     }
 
-    private fun isNewer(candidate: String, current: String): Boolean =
-        compareVersions(candidate, current) > 0
-
-    private fun compareVersions(left: String, right: String): Int {
-        val a = versionParts(left)
-        val b = versionParts(right)
-        val count = maxOf(a.size, b.size)
-        for (index in 0 until count) {
-            val av = a.getOrElse(index) { 0 }
-            val bv = b.getOrElse(index) { 0 }
-            if (av != bv) return av.compareTo(bv)
+    private fun requireOfficialAssetUrl(url: String) {
+        if (!url.startsWith(RELEASE_ASSET_PREFIX)) {
+            throw IOException("Unexpected update asset URL")
         }
-        return 0
     }
 
-    private fun versionParts(value: String): List<Int> =
-        value.trim()
-            .removePrefix("v")
-            .removePrefix("V")
-            .substringBefore('-')
-            .split('.')
-            .mapNotNull { part -> Regex("\\d+").find(part)?.value?.toIntOrNull() }
+    private fun fetchAsset(url: String, maxBytes: Int): ByteArray {
+        val connection = (URL(url).openConnection() as HttpURLConnection).apply {
+            requestMethod = "GET"
+            connectTimeout = 15_000
+            readTimeout = 20_000
+            setRequestProperty("Accept", "application/octet-stream")
+            setRequestProperty("User-Agent", "XBing")
+        }
+        return try {
+            if (connection.responseCode != HttpURLConnection.HTTP_OK) {
+                throw IOException("GitHub asset HTTP ${connection.responseCode}")
+            }
+            if (connection.contentLengthLong > maxBytes) {
+                throw IOException("GitHub asset too large")
+            }
+            connection.inputStream.use { input ->
+                val output = ByteArrayOutputStream()
+                val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+                var total = 0
+                while (true) {
+                    val read = input.read(buffer)
+                    if (read < 0) break
+                    total += read
+                    if (total > maxBytes) throw IOException("GitHub asset too large")
+                    output.write(buffer, 0, read)
+                }
+                output.toByteArray()
+            }
+        } finally {
+            connection.disconnect()
+        }
+    }
 }
 
 internal object AppUpdateDownloader {
-    fun enqueue(context: Context, info: AppUpdateInfo): Boolean {
-        if (info.apkUrl.isBlank()) return false
-        return try {
-            val manager = context.getSystemService(Context.DOWNLOAD_SERVICE) as? DownloadManager
-                ?: return false
-            val fileName = "XBing-v${info.versionName}.apk"
-            val request = DownloadManager.Request(Uri.parse(info.apkUrl))
-                .setTitle("XBing ${info.versionName}")
-                .setDescription(context.getString(R.string.update_download_description))
-                .setMimeType("application/vnd.android.package-archive")
-                .setNotificationVisibility(
-                    DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED,
-                )
-                .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, fileName)
-                .setAllowedOverMetered(true)
-                .setAllowedOverRoaming(false)
-            manager.enqueue(request)
-            true
-        } catch (_: Exception) {
+    fun enqueue(context: Context, info: AppUpdateInfo): Boolean =
+        if (info.apkUrl.startsWith(AppUpdateChecker.RELEASE_ASSET_PREFIX)) {
+            AppUpdateDownloadService.start(context, info)
+        } else {
             false
         }
-    }
 }

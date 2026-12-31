@@ -114,6 +114,7 @@ internal fun AgentContextUsageButton(
             detailText = detail,
             canCompact = canCompact,
             onCompact = onCompact,
+            onViewContext = LocalAgentContextViewer.current,
             onDismissRequest = { showPopover = false },
             show = showPopover,
             anchor = popupAnchor,

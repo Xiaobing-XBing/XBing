@@ -239,6 +239,7 @@ internal fun ContextUsageStatsPopoverPopup(
     gap: Dp = 0.dp,
     maxHeight: Dp = GlassPopupDefaults.MaxHeight,
     onMeasured: ((Size) -> Unit)? = null,
+    onViewContext: (() -> Unit)? = null,
 ) {
     val stats = usage.sessionStats
     val cacheHit = if (stats.promptTokens > 0L && stats.cachedTokens > 0L) {
@@ -411,22 +412,44 @@ internal fun ContextUsageStatsPopoverPopup(
                 }
             }
 
-            if (canCompact) {
+            val viewContextAction = onViewContext
+            if (viewContextAction != null || canCompact) {
                 Spacer(Modifier.height(12.dp))
-                val compactLabel = stringResource(R.string.context_compact_action)
-                TextButton(
-                    text = compactLabel,
-                    onClick = {
-                        onDismissRequest()
-                        onCompact()
-                    },
-                    minWidth = 0.dp,
-                    minHeight = 34.dp,
-                    cornerRadius = 17.dp,
-                    colors = ButtonDefaults.textButtonColorsPrimary(),
-                    insideMargin = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
+                Row(
                     modifier = Modifier.fillMaxWidth(),
-                )
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    if (viewContextAction != null) {
+                        TextButton(
+                            text = stringResource(R.string.context_viewer_action),
+                            onClick = {
+                                onDismissRequest()
+                                viewContextAction()
+                            },
+                            minWidth = 0.dp,
+                            minHeight = 34.dp,
+                            cornerRadius = 17.dp,
+                            colors = ButtonDefaults.textButtonColorsPrimary(),
+                            insideMargin = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    if (canCompact) {
+                        TextButton(
+                            text = stringResource(R.string.context_compact_action),
+                            onClick = {
+                                onDismissRequest()
+                                onCompact()
+                            },
+                            minWidth = 0.dp,
+                            minHeight = 34.dp,
+                            cornerRadius = 17.dp,
+                            colors = ButtonDefaults.textButtonColorsPrimary(),
+                            insideMargin = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                }
             }
         }
     }

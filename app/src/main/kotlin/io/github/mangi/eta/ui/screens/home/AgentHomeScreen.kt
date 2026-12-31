@@ -9,6 +9,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.mangi.eta.ui.components.chat.AgentChatBody
 import io.github.mangi.eta.ui.components.chat.AgentConversationLoadState
+import io.github.mangi.eta.ui.components.chat.LocalAgentContextViewer
 import io.github.mangi.eta.ui.components.chat.LocalCompactionHistorySummaries
 import io.github.mangi.eta.ui.components.chat.extractCompactionHistoryIndex
 import io.github.mangi.eta.ui.components.LocalRoleplayChat
@@ -64,6 +65,9 @@ internal fun AgentHomeScreen(
                 LocalRoleplayChat provides state.roleplayChatUi(),
                 LocalAgentBrowserSession provides browser,
                 LocalCompactionHistorySummaries provides compactionHistorySummaries,
+                LocalAgentContextViewer provides remember(onAction) {
+                    { onAction(AgentHomeAction.OpenContextViewer) }
+                },
             ) {
                 AgentChatBody(
                     messages = state.messages,

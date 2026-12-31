@@ -24,8 +24,8 @@ import io.github.mangi.eta.ui.components.FooterHint
 import io.github.mangi.eta.ui.components.OptionalModelPickerContent
 import io.github.mangi.eta.ui.components.ScaffoldPage
 import io.github.mangi.eta.ui.components.currentGlassOverlayBackdrop
+import io.github.mangi.eta.ui.app.persistSetting
 import io.github.mangi.eta.ui.model.AgentModelPickerProjector
-import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.SmallTitle
@@ -98,9 +98,16 @@ internal fun ConversationTitleSettingsScreen(
     var showModelSheet by remember { mutableStateOf(false) }
 
     val onToggleEnabled: (Boolean) -> Unit = { checked ->
-        scope.launch {
+        persistSetting(scope) {
             RuntimeConfigRepository.setConversationTitleSettings(
                 titleSettings.copy(enabled = checked),
+            )
+        }
+    }
+    val onToggleUseModel: (Boolean) -> Unit = { checked ->
+        persistSetting(scope) {
+            RuntimeConfigRepository.setConversationTitleSettings(
+                titleSettings.copy(useModel = checked),
             )
         }
     }
@@ -113,7 +120,7 @@ internal fun ConversationTitleSettingsScreen(
         val currentEffort = titleSettings.resolvedReasoningEffort
         val keepEffort = currentEffort != null &&
             nextCapabilities?.selectableEfforts?.contains(currentEffort) == true
-        scope.launch {
+        persistSetting(scope) {
             RuntimeConfigRepository.setConversationTitleSettings(
                 titleSettings.copy(
                     modelId = modelId,
@@ -124,7 +131,7 @@ internal fun ConversationTitleSettingsScreen(
     }
     val onEffortChange: (Int) -> Unit = { index ->
         val chosen = effortOptions.getOrNull(index)
-        scope.launch {
+        persistSetting(scope) {
             RuntimeConfigRepository.setConversationTitleSettings(
                 titleSettings.copy(reasoningEffort = chosen?.wireValue),
             )
@@ -134,6 +141,8 @@ internal fun ConversationTitleSettingsScreen(
     val pageTitle = stringResource(R.string.conversation_title_settings_title)
     val groupTitle = stringResource(R.string.conversation_title_settings_group)
     val enabledTitle = stringResource(R.string.conversation_title_settings_enabled)
+    val useModelTitle = stringResource(R.string.conversation_title_settings_use_model)
+    val useModelSummary = stringResource(R.string.conversation_title_settings_use_model_summary)
     val modelTitle = stringResource(R.string.conversation_title_settings_model)
     val effortTitle = stringResource(R.string.conversation_title_settings_reasoning_effort)
     val unsupportedSummary = stringResource(R.string.conversation_title_settings_reasoning_unsupported)
@@ -173,10 +182,17 @@ internal fun ConversationTitleSettingsScreen(
                     checked = titleSettings.enabled,
                     onCheckedChange = onToggleEnabled,
                 )
+                SwitchPreference(
+                    title = useModelTitle,
+                    summary = useModelSummary,
+                    checked = titleSettings.useModel,
+                    enabled = titleSettings.enabled,
+                    onCheckedChange = onToggleUseModel,
+                )
                 ArrowPreference(
                     title = modelTitle,
                     summary = modelSummary,
-                    enabled = titleSettings.enabled,
+                    enabled = titleSettings.enabled && titleSettings.useModel,
                     onClick = { showModelSheet = true },
                 )
                 if (effortOptions.size > 1) {
@@ -185,7 +201,7 @@ internal fun ConversationTitleSettingsScreen(
                         items = effortLabels,
                         selectedIndex = selectedEffortIndex,
                         backdrop = currentGlassOverlayBackdrop(),
-                        enabled = titleSettings.enabled,
+                        enabled = titleSettings.enabled && titleSettings.useModel,
                         onSelectedIndexChange = onEffortChange,
                     )
                 } else {

@@ -26,6 +26,7 @@ import io.github.mangi.eta.ui.components.FooterHint
 import io.github.mangi.eta.ui.components.OptionalModelPickerContent
 import io.github.mangi.eta.ui.components.ScaffoldPage
 import io.github.mangi.eta.ui.components.currentGlassOverlayBackdrop
+import io.github.mangi.eta.ui.app.persistSetting
 import io.github.mangi.eta.ui.model.AgentModelPickerProjector
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.basic.Card
@@ -150,7 +151,7 @@ internal fun SubagentSettingsScreen(
         } else {
             null
         }
-        scope.launch {
+        persistSetting(scope) {
             RuntimeConfigRepository.setSubagentSettings(
                 subagentSettings.copy(
                     modelId = modelId,
@@ -215,7 +216,7 @@ internal fun SubagentSettingsScreen(
                         enabled = subagentEnabled,
                         onSelectedIndexChange = { index ->
                             val chosen = effortOptions.getOrNull(index)
-                            scope.launch {
+                            persistSetting(scope) {
                                 RuntimeConfigRepository.setSubagentSettings(
                                     subagentSettings.copy(reasoningEffort = chosen?.wireValue),
                                 )
@@ -242,7 +243,7 @@ internal fun SubagentSettingsScreen(
                     enabled = subagentEnabled,
                     onSelectedIndexChange = { index ->
                         val chosen = concurrentOptions.getOrNull(index) ?: SubagentSettings.DEFAULT_MAX_CONCURRENT
-                        scope.launch {
+                        persistSetting(scope) {
                             RuntimeConfigRepository.setSubagentSettings(
                                 subagentSettings.copy(maxConcurrent = chosen),
                             )
@@ -257,7 +258,7 @@ internal fun SubagentSettingsScreen(
                     enabled = subagentEnabled,
                     onSelectedIndexChange = { index ->
                         val chosen = maxStepsOptions.getOrNull(index) ?: SubagentSettings.DEFAULT_MAX_STEPS
-                        scope.launch {
+                        persistSetting(scope) {
                             RuntimeConfigRepository.setSubagentSettings(
                                 subagentSettings.copy(maxSteps = chosen),
                             )

@@ -73,6 +73,9 @@ sealed interface AppRoute : NavKey {
     data object UpdateLog : AppRoute
 
     @Serializable
+    data object ContextViewer : AppRoute
+
+    @Serializable
     data object AppearanceSettings : AppRoute
 
     @Serializable

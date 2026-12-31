@@ -154,22 +154,25 @@ internal fun XbingBrandBanner(
                 Row(
                     modifier = Modifier
                         .clip(CircleShape)
-                        .background(colors.primary.copy(alpha = 0.10f))
-                        .padding(horizontal = 9.dp, vertical = 5.dp),
+                        .background(colors.primary)
+                        .padding(horizontal = 13.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    horizontalArrangement = Arrangement.spacedBy(3.dp),
                 ) {
                     Text(
                         text = stringResource(R.string.xbing_brand_open_about),
-                        style = MiuixTheme.textStyles.footnote2.copy(fontSize = 11.sp),
-                        color = colors.primary,
+                        style = MiuixTheme.textStyles.footnote1.copy(
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        ),
+                        color = colors.onPrimary,
                         maxLines = 1,
                     )
                     Icon(
                         painter = rememberSymbolPainter(MiuixIcons.Symbol.ChevronForward),
                         contentDescription = null,
-                        modifier = Modifier.size(15.dp),
-                        tint = colors.primary,
+                        modifier = Modifier.size(17.dp),
+                        tint = colors.onPrimary,
                     )
                 }
             }

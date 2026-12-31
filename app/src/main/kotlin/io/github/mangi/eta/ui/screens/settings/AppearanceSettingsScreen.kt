@@ -65,8 +65,8 @@ import io.github.mangi.eta.ui.app.rememberAppearanceThemeColors
 import io.github.mangi.eta.ui.components.DialogActions
 import io.github.mangi.eta.ui.components.ScaffoldPage
 import io.github.mangi.eta.ui.components.currentGlassOverlayBackdrop
+import io.github.mangi.eta.ui.app.persistSetting
 import kotlin.math.roundToInt
-import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.Slider
@@ -107,7 +107,7 @@ internal fun AppearanceSettingsScreen(onBack: () -> Unit) {
     }
 
     fun update(transform: (AppearanceSettings) -> AppearanceSettings) {
-        coroutineScope.launch {
+        persistSetting(coroutineScope) {
             AppearanceSettingsRepository.update(transform)
         }
     }

@@ -109,7 +109,10 @@ internal fun AboutAuthorScreen(
                         if (!checking) {
                             checking = true
                             scope.launch {
-                                AppUpdateChecker.checkForUpdate(BuildConfig.VERSION_NAME)
+                                AppUpdateChecker.checkForUpdate(
+                                    context.applicationContext,
+                                    BuildConfig.VERSION_CODE,
+                                )
                                     .onSuccess { info ->
                                         checking = false
                                         if (info == null) {

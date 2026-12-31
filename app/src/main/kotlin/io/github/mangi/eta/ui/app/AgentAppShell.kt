@@ -553,6 +553,7 @@ private fun titleForRoute(route: AppRoute?): String = when (route) {
     is AppRoute.AboutAuthor -> stringResource(R.string.ui_about_author_title)
     is AppRoute.AboutLicense -> stringResource(R.string.about_license_title)
     is AppRoute.UpdateLog -> stringResource(R.string.update_log_title)
+    is AppRoute.ContextViewer -> stringResource(R.string.context_viewer_title)
     is AppRoute.SpeechSettings -> stringResource(R.string.speech_settings_title)
     is AppRoute.SpeechRecognition -> stringResource(R.string.speech_recognition_title)
     is AppRoute.SpeechSynthesis -> stringResource(R.string.speech_synthesis_title)

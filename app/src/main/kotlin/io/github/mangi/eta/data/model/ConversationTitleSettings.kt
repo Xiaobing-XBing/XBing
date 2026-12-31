@@ -12,6 +12,8 @@ import kotlinx.serialization.Serializable
 @Serializable
 internal data class ConversationTitleSettings(
     val enabled: Boolean = true,
+    /** 关闭后仍会自动命名，但直接使用首条消息的本地标题，不再发一次模型请求。 */
+    val useModel: Boolean = true,
     val modelId: String? = null,
     val reasoningEffort: String? = null,
 ) {

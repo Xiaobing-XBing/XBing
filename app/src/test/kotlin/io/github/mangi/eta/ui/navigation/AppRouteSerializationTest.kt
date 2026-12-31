@@ -42,6 +42,7 @@ class AppRouteSerializationTest {
             AppRoute.Settings,
             AppRoute.AboutAuthor,
             AppRoute.UpdateLog,
+            AppRoute.ContextViewer,
             AppRoute.AppearanceSettings,
             AppRoute.SpeechSettings,
             AppRoute.SpeechRecognition,

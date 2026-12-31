@@ -72,10 +72,67 @@ jobs:
           sha256sum "$apk" | tee "$RUNNER_TEMP/apk.sha256"
           echo "apk_path=$apk" >> "$GITHUB_OUTPUT"
 
-      - name: Upload signed release APK
+      - name: Create signed update manifest
+        id: manifest
+        env:
+          ETA_RELEASE_STORE_FILE: ${{ runner.temp }}/xiaobing-release.p12
+          ETA_RELEASE_STORE_PASSWORD: ${{ secrets.ETA_RELEASE_STORE_PASSWORD }}
+          ETA_RELEASE_KEY_ALIAS: ${{ secrets.ETA_RELEASE_KEY_ALIAS }}
+          ETA_RELEASE_KEY_PASSWORD: ${{ secrets.ETA_RELEASE_KEY_PASSWORD }}
+          APK_PATH: ${{ steps.apk.outputs.apk_path }}
+        run: |
+          set -euo pipefail
+          apksigner_path="$(find "$ANDROID_HOME/build-tools" \
+            -type f -name apksigner | sort -V | tail -n 1)"
+          aapt2_path="$(find "$ANDROID_HOME/build-tools" \
+            -type f -name aapt2 | sort -V | tail -n 1)"
+          if [[ -z "$apksigner_path" || -z "$aapt2_path" ]]; then
+            echo "::error::未找到 apksigner 或 aapt2。"
+            exit 1
+          fi
+
+          badging="$("$aapt2_path" dump badging "$APK_PATH")"
+          version_name="$(printf '%s\n' "$badging" | \
+            sed -nE "s/^package: .*versionName='([^']+)'.*/\1/p" | head -n 1)"
+          version_code="$(printf '%s\n' "$badging" | \
+            sed -nE "s/^package: .*versionCode='([^']+)'.*/\1/p" | head -n 1)"
+          if [[ -z "$version_name" || -z "$version_code" ]]; then
+            echo "::error::无法从 APK 读取版本信息。"
+            exit 1
+          fi
+
+          out_dir=app/build/outputs/release-assets
+          rm -rf "$out_dir"
+          mkdir -p "$out_dir"
+          apk_name="$(basename "$APK_PATH")"
+          cp "$APK_PATH" "$out_dir/$apk_name"
+
+          java scripts/release/UpdateManifestTool.java \
+            --apk "$out_dir/$apk_name" \
+            --version-name "$version_name" \
+            --version-code "$version_code" \
+            --notes-file RELEASE_NOTES.md \
+            --out-dir "$out_dir"
+
+          signer_sha="$(sed -nE 's/.*"signerSha256": "([0-9a-f]{64})".*/\1/p' \
+            "$out_dir/update-manifest.json")"
+          apk_cert_sha="$("$apksigner_path" verify --print-certs "$out_dir/$apk_name" | \
+            awk -F': ' '/Signer #1 certificate SHA-256 digest:/ {print $2; exit}')"
+          if [[ -z "$signer_sha" || -z "$apk_cert_sha" || "$signer_sha" != "$apk_cert_sha" ]]; then
+            echo "::error::更新清单的签名证书与 APK 签名证书不一致。"
+            exit 1
+          fi
+
+          (
+            cd "$out_dir"
+            sha256sum "$apk_name" update-manifest.json update-manifest.json.sig > SHA256SUMS.txt
+          )
+          echo "asset_dir=$out_dir" >> "$GITHUB_OUTPUT"
+
+      - name: Upload signed release assets
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
-          name: xiaobing-release-apk
-          path: ${{ steps.apk.outputs.apk_path }}
+          name: xiaobing-release
+          path: ${{ steps.manifest.outputs.asset_dir }}/*
           if-no-files-found: error
           retention-days: 30

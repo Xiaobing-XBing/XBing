@@ -42,6 +42,18 @@ private data class UpdateLogRelease(
 /** Append-only history: never delete or shorten an existing release entry. */
 private val UPDATE_LOG_RELEASES = listOf(
     UpdateLogRelease(
+        version = "0.0.12",
+        fixes = listOf(
+            R.string.update_log_fix_settings_persist,
+        ),
+        features = listOf(
+            R.string.update_log_add_context_viewer,
+            R.string.update_log_add_spend_cache,
+            R.string.update_log_add_signed_update,
+            R.string.update_log_add_startup_title,
+        ),
+    ),
+    UpdateLogRelease(
         version = "0.0.11",
         fixes = listOf(
             R.string.update_log_fix_accessibility_visible,

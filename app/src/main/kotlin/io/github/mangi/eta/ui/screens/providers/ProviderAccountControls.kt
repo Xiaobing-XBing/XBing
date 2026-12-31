@@ -261,7 +261,7 @@ private fun DeepSeekMetricTile(
     }
 }
 
-private fun formatMoney(currency: String, value: String): String {
+internal fun formatMoney(currency: String, value: String): String {
     val amount = runCatching {
         BigDecimal(value).setScale(2, RoundingMode.HALF_UP)
     }.getOrNull() ?: return "—"

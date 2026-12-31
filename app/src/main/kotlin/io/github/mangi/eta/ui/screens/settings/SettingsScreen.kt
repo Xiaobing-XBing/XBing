@@ -42,6 +42,7 @@ import io.github.mangi.eta.config.PowerAssistantTarget
 import io.github.mangi.eta.config.Prefs
 import io.github.mangi.eta.data.model.ReasoningEffort
 import io.github.mangi.eta.data.model.StartupConversationMode
+import io.github.mangi.eta.data.model.ProviderAuthModes
 import io.github.mangi.eta.data.model.enabledModel
 import io.github.mangi.eta.data.provider.BuiltinProviders
 import io.github.mangi.eta.data.repository.ProviderRepository
@@ -53,8 +54,10 @@ import io.github.mangi.eta.ui.components.XbingBrandBanner
 import io.github.mangi.eta.ui.components.currentGlassOverlayBackdrop
 import io.github.mangi.eta.ui.components.rememberSymbolPainter
 import io.github.mangi.eta.ui.components.xbingCardFrame
+import io.github.mangi.eta.ui.app.persistSetting
 import io.github.mangi.eta.ui.model.AgentModelPickerProjector
 import io.github.mangi.eta.ui.navigation.AppRoute
+import io.github.mangi.eta.ui.screens.providers.formatMoney
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -75,14 +78,17 @@ import top.yukonga.miuix.kmp.icon.symbol.ChevronForward
 import top.yukonga.miuix.kmp.icon.symbol.Compress
 import top.yukonga.miuix.kmp.icon.symbol.Computer
 import top.yukonga.miuix.kmp.icon.symbol.CoolFeatures
+import top.yukonga.miuix.kmp.icon.symbol.DigitalStatistics
 import top.yukonga.miuix.kmp.icon.symbol.Edit
 import top.yukonga.miuix.kmp.icon.symbol.Favorites
 import top.yukonga.miuix.kmp.icon.symbol.GlobalVpn
 import top.yukonga.miuix.kmp.icon.symbol.Image
 import top.yukonga.miuix.kmp.icon.symbol.Lock
+import top.yukonga.miuix.kmp.icon.symbol.Maintenance
 import top.yukonga.miuix.kmp.icon.symbol.MemoryFunction
 import top.yukonga.miuix.kmp.icon.symbol.MoreConnections
 import top.yukonga.miuix.kmp.icon.symbol.MultiSelect
+import top.yukonga.miuix.kmp.icon.symbol.Notifications
 import top.yukonga.miuix.kmp.icon.symbol.MyDevice
 import top.yukonga.miuix.kmp.icon.symbol.Play
 import top.yukonga.miuix.kmp.icon.symbol.Power
@@ -269,6 +275,7 @@ private fun SettingsPageContent(
     val coroutineScope = rememberCoroutineScope()
     val enhancementHistory = remember(context.applicationContext) { EnhancementSettingsHistory(context) }
     var hasConnectedFramework by remember { mutableStateOf(enhancementHistory.hasConnected) }
+    var showCacheCleanup by remember { mutableStateOf(false) }
 
     // 无障碍状态走异步查询，避免首帧进入设置页时在主线程触发同步 Binder IPC。
     var systemStatus by remember {
@@ -300,7 +307,7 @@ private fun SettingsPageContent(
     )
     val onStartupConversationModeSelect: (Int) -> Unit = { index ->
         startupConversationModes.getOrNull(index)?.let { mode ->
-            coroutineScope.launch {
+            persistSetting(coroutineScope) {
                 RuntimeConfigRepository.setStartupConversationMode(mode)
             }
         }
@@ -322,6 +329,51 @@ private fun SettingsPageContent(
         mutableStateOf(Prefs.cachedRemotePreferencesForUi(EtaApp.serviceInstance))
     }
     val agentPrefs = remember { Prefs.localAgentPreferences() }
+    val deepSeekSpend = rememberDeepSeekSpendState(selectedProvider)
+    val deepSeekUsageLabel = stringResource(R.string.provider_i18n_deepseek_usage)
+    val deepSeekWalletLabel = stringResource(R.string.provider_i18n_deepseek_wallet)
+    val deepSeekUnavailableText = stringResource(R.string.provider_i18n_deepseek_details_unavailable)
+    val deepSeekSpendSummary = when {
+        deepSeekSpend.loading -> stringResource(R.string.provider_i18n_deepseek_details_loading)
+        !deepSeekSpend.hasAccount -> stringResource(R.string.settings_spend_not_logged_in)
+        deepSeekSpend.unavailable -> deepSeekUnavailableText
+        else -> deepSeekSpend.details?.let { details ->
+            listOfNotNull(
+                details.monthlyCost?.let { "$deepSeekUsageLabel ${formatMoney(details.usageCurrency, it)}" },
+                details.wallet?.let { "$deepSeekWalletLabel ${formatMoney(it.currency, it.total)}" },
+            ).joinToString(" · ").ifBlank { deepSeekUnavailableText }
+        } ?: deepSeekUnavailableText
+    }
+    var spendReminderYuan by remember(agentPrefs) {
+        mutableStateOf(deepSeekSpendReminder(agentPrefs))
+    }
+    val spendReminderLabels = DeepSeekSpendReminderOptions.map { yuan ->
+        if (yuan == 0) {
+            stringResource(R.string.settings_spend_reminder_off)
+        } else {
+            stringResource(R.string.settings_spend_reminder_value, yuan)
+        }
+    }
+    val spendReminderIndex = DeepSeekSpendReminderOptions
+        .indexOf(spendReminderYuan)
+        .takeIf { it >= 0 }
+        ?: 0
+    val onSpendReminderSelect: (Int) -> Unit = { index ->
+        val value = DeepSeekSpendReminderOptions.getOrNull(index)
+        if (value != null && saveDeepSeekSpendReminder(agentPrefs, value)) {
+            spendReminderYuan = value
+        } else {
+            Toast.makeText(
+                context.applicationContext,
+                context.getString(R.string.settings_write_failed),
+                Toast.LENGTH_SHORT,
+            ).show()
+        }
+    }
+    val deepSeekSpendReminderExceeded = isDeepSeekSpendReminderExceeded(
+        details = deepSeekSpend.details,
+        reminderYuan = spendReminderYuan,
+    )
     val pickerState = remember(providers, selectedProviderId, selectedModelId) {
         AgentModelPickerProjector.project(providers, selectedProviderId, selectedModelId)
     }
@@ -552,6 +604,49 @@ private fun SettingsPageContent(
             }
         }
 
+        if (selectedProvider?.authMode == ProviderAuthModes.DEEPSEEK_ACCOUNT) {
+            item(key = "section_spend_title") {
+                SmallTitle(stringResource(R.string.settings_spend_section))
+            }
+            item(key = "section_spend") {
+                SettingsGroupCard {
+                    XbingArrowPreference(
+                        title = stringResource(R.string.settings_spend_deepseek_title),
+                        summary = deepSeekSpendSummary,
+                        startAction = { SettingsIcon(MiuixIcons.Symbol.DigitalStatistics, SettingsGreen) },
+                        onClick = {
+                            selectedProvider?.let { provider ->
+                                onNavigate(AppRoute.ModelProviderDetail(provider.id))
+                            }
+                        },
+                    )
+                    GlassDropdownPreference(
+                        title = stringResource(R.string.settings_spend_reminder_title),
+                        startAction = { SettingsIcon(MiuixIcons.Symbol.Notifications, SettingsPurple) },
+                        items = spendReminderLabels,
+                        selectedIndex = spendReminderIndex,
+                        backdrop = currentGlassOverlayBackdrop(),
+                        enabled = agentPrefs != null,
+                        onSelectedIndexChange = onSpendReminderSelect,
+                    )
+                    if (deepSeekSpendReminderExceeded) {
+                        Text(
+                            text = stringResource(R.string.settings_spend_reminder_warning),
+                            style = MiuixTheme.textStyles.footnote1.copy(
+                                fontSize = 12.5.sp,
+                                lineHeight = 18.sp,
+                            ),
+                            color = MiuixTheme.colorScheme.error,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp)
+                                .padding(bottom = 12.dp),
+                        )
+                    }
+                }
+            }
+        }
+
         item(key = "section_conversation_memory_title") {
             SmallTitle(stringResource(R.string.settings_conversation_memory))
         }
@@ -696,6 +791,12 @@ private fun SettingsPageContent(
                     onClick = { onNavigate(AppRoute.DataBackup) },
                     holdDownState = selectedRoute.matchesSettingsEntry(AppRoute.DataBackup),
                 )
+                XbingArrowPreference(
+                    title = stringResource(R.string.settings_clean_cache_title),
+                    summary = stringResource(R.string.settings_clean_cache_summary),
+                    startAction = { SettingsIcon(MiuixIcons.Symbol.Maintenance, SettingsGreen) },
+                    onClick = { showCacheCleanup = true },
+                )
             }
         }
 
@@ -818,6 +919,11 @@ private fun SettingsPageContent(
         }
 
     }
+
+    CacheCleanupDialog(
+        show = showCacheCleanup,
+        onDismiss = { showCacheCleanup = false },
+    )
 }
 
 @Composable
@@ -980,5 +1086,6 @@ private fun AppRoute.settingsMasterEntry(): AppRoute? = when (this) {
     AppRoute.Terminal,
     AppRoute.Workspace,
     AppRoute.Settings,
+    AppRoute.ContextViewer,
     -> null
 }

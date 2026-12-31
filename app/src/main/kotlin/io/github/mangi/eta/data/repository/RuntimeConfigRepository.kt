@@ -123,7 +123,7 @@ internal object RuntimeConfigRepository {
         conversationModelId: String? = null,
     ): AgentModelClient.ModelConfig? {
         val settings = SettingsDataStore.conversationTitleSettings()
-        if (!settings.enabled) return null
+        if (!settings.enabled || !settings.useModel) return null
         val customModelId = settings.modelId?.takeIf { it.isNotBlank() }
         val base = if (customModelId != null) {
             ProviderRepository.ensureBuiltInsMerged()

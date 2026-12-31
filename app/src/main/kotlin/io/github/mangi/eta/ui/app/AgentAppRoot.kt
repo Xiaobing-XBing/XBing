@@ -94,6 +94,7 @@ import io.github.mangi.eta.ui.model.ConversationSummaryUi
 import io.github.mangi.eta.ui.model.LOCAL_NETWORK_PERMISSION_ITEM_ID
 import io.github.mangi.eta.ui.model.PermissionHealthAction
 import io.github.mangi.eta.ui.model.PermissionStatusUi
+import io.github.mangi.eta.ui.model.latestContextUsage
 import io.github.mangi.eta.ui.model.roleplayChatUi
 import io.github.mangi.eta.ui.navigation.AgentNavigator
 import io.github.mangi.eta.ui.navigation.AppRoute
@@ -110,6 +111,7 @@ import io.github.mangi.eta.ui.screens.characters.CharacterEditorScreen
 import io.github.mangi.eta.ui.screens.characters.CharacterLibraryScreen
 import io.github.mangi.eta.ui.screens.characters.CharacterMemoryScreen
 import io.github.mangi.eta.ui.screens.characters.CharacterPersonaScreen
+import io.github.mangi.eta.ui.screens.context.ContextViewerScreen
 import io.github.mangi.eta.ui.screens.enhance.SystemEnhanceScreen
 import io.github.mangi.eta.ui.screens.home.AgentHomeScreen
 import io.github.mangi.eta.ui.screens.mcp.McpServerDetailScreen
@@ -920,6 +922,28 @@ fun AgentAppRoot(
         secondaryEntry<AppRoute.UpdateLog>(swipeDismiss, showTopBarBackButton) {
             UpdateLogScreen(onBack = onPop)
         }
+        secondaryEntry<AppRoute.ContextViewer>(swipeDismiss, showTopBarBackButton) {
+            val homeState = agentState.homeState
+            val selectedModel = agentState.modelPickerState.selectedModel
+            val contextUsage = remember(
+                homeState.messages,
+                homeState.earlierStatsPrefix,
+                homeState.liveTurnUsage,
+                selectedModel,
+            ) {
+                latestContextUsage(
+                    messages = homeState.messages,
+                    selectedModel = selectedModel,
+                    earlierStatsPrefix = homeState.earlierStatsPrefix,
+                    liveTurnUsage = homeState.liveTurnUsage,
+                )
+            }
+            ContextViewerScreen(
+                history = homeState.history,
+                usage = contextUsage,
+                onBack = onPop,
+            )
+        }
         secondaryEntry<AppRoute.AppearanceSettings>(swipeDismiss, showTopBarBackButton) {
             AppearanceSettingsScreen(onBack = onPop)
         }
@@ -1122,6 +1146,7 @@ fun AgentAppRoot(
                             AgentHomeAction.OpenPermissions -> pushRoute(AppRoute.Permissions)
                             AgentHomeAction.OpenSystemEnhance -> pushRoute(AppRoute.SystemEnhance)
                             AgentHomeAction.OpenSettings -> pushRoute(AppRoute.Settings)
+                            AgentHomeAction.OpenContextViewer -> pushRoute(AppRoute.ContextViewer)
                             AgentHomeAction.OpenBrowser -> openConversationBrowser()
                             AgentHomeAction.ExpandRunTrace -> Unit
                         }
@@ -1794,6 +1819,7 @@ internal fun AppRoute.isSettingsDetailRoute(): Boolean = when (this) {
     AppRoute.Terminal,
     AppRoute.Workspace,
     AppRoute.Settings,
+    AppRoute.ContextViewer,
     -> false
 
     AppRoute.Tools,

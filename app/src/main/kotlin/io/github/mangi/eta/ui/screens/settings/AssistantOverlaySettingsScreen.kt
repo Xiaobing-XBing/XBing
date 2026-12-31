@@ -24,8 +24,8 @@ import io.github.mangi.eta.ui.components.FooterHint
 import io.github.mangi.eta.ui.components.OptionalModelPickerContent
 import io.github.mangi.eta.ui.components.ScaffoldPage
 import io.github.mangi.eta.ui.components.currentGlassOverlayBackdrop
+import io.github.mangi.eta.ui.app.persistSetting
 import io.github.mangi.eta.ui.model.AgentModelPickerProjector
-import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.SmallTitle
@@ -105,7 +105,7 @@ internal fun AssistantOverlaySettingsScreen(
         val currentEffort = overlaySettings.resolvedReasoningEffort
         val keepEffort = currentEffort != null &&
             nextCapabilities?.selectableEfforts?.contains(currentEffort) == true
-        scope.launch {
+        persistSetting(scope) {
             RuntimeConfigRepository.setAssistantOverlaySettings(
                 overlaySettings.copy(
                     modelId = modelId,
@@ -116,7 +116,7 @@ internal fun AssistantOverlaySettingsScreen(
     }
     val onEffortChange: (Int) -> Unit = { index ->
         val chosen = effortOptions.getOrNull(index)
-        scope.launch {
+        persistSetting(scope) {
             RuntimeConfigRepository.setAssistantOverlaySettings(
                 overlaySettings.copy(reasoningEffort = chosen?.wireValue),
             )

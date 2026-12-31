@@ -31,7 +31,7 @@ internal fun StartupUpdatePrompt() {
         delay(1_900L)
         if (StartupUpdateState.checked) return@LaunchedEffect
         StartupUpdateState.checked = true
-        AppUpdateChecker.checkForUpdate(BuildConfig.VERSION_NAME)
+        AppUpdateChecker.checkForUpdate(context.applicationContext, BuildConfig.VERSION_CODE)
             .onSuccess { info ->
                 if (info != null) {
                     StartupUpdateState.info = info
