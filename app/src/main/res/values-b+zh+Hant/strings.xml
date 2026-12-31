@@ -503,8 +503,12 @@
   <string name="update_log_add_source_repo">關於頁增加原始碼儲存庫入口，更新頻道改為 QQ 頻道。</string>
   <string name="update_log_fix_icon_text_scale">統一品牌圖和標題的字級比例，調整設定圖示與文字的視覺大小，並移除側欄品牌處多餘的小字。</string>
   <string name="update_log_fix_lossless_images">啟動圖改用無損 WebP，PNG 圖示無損壓縮；品牌圖、服務商標識和聊天圖片啟用高品質縮放，保持原始比例，減少縮放模糊。</string>
+  <string name="update_log_fix_accessibility_visible">設定頁始終顯示「強制維持無障礙」開關。</string>
+  <string name="update_log_fix_concise_copy">精簡首頁和模組介紹文案，去掉誇張表述。</string>
   <string name="update_log_add_ios_motion">頁面轉場改為短阻尼彈簧，主卡片加入輕微按壓回彈，手感更接近 iOS。</string>
   <string name="update_log_add_startup_update">軟體啟動時自動檢查更新；發現新版本會彈出提醒，支援軟體內下載和瀏覽器下載。</string>
+  <string name="update_log_add_about_redesign">關於頁改版：按「更新 / 專案 / 作者」分組，保留更新頻道和快手入口。</string>
+  <string name="update_log_add_about_sources">關於頁新增來源說明（基於 Eta 修改）、第三方元件入口和 GPL-3.0 授權全文。</string>
   <string name="update_log_history_title">版本時間線</string>
   <string name="update_log_history_note">0.4 起的全部版本均保留，後續只追加，不刪除。</string>
   <string name="update_log_v07_fix_deepseek">修正 DeepSeek 帳號登入失敗。</string>

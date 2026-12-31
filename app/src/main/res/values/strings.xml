@@ -509,8 +509,12 @@
   <string name="update_log_add_source_repo">Added a source repository entry and switched the update channel to QQ.</string>
   <string name="update_log_fix_icon_text_scale">Unified brand art and title proportions, matched settings icon and text sizes, and removed the extra tiny tagline from the drawer brand header.</string>
   <string name="update_log_fix_lossless_images">Switched the splash screen to lossless WebP, recompressed PNG icons without quality loss, and enabled high-quality scaling for brand marks, provider logos, and chat images while keeping their aspect ratios.</string>
+  <string name="update_log_fix_accessibility_visible">The Enforce accessibility switch now always appears in Settings.</string>
+  <string name="update_log_fix_concise_copy">Simplified the home and module descriptions and removed exaggerated wording.</string>
   <string name="update_log_add_ios_motion">Reworked page transitions with a short damped spring and added subtle press scale to the main cards for an iOS-like feel.</string>
   <string name="update_log_add_startup_update">XBing checks for updates on launch. When a new version is available, a reminder dialog offers in-app download and browser download.</string>
+  <string name="update_log_add_about_redesign">Redesigned the About page into Updates, Project, and Author groups; the update channel and Kuaishou entries are kept.</string>
+  <string name="update_log_add_about_sources">Added source attribution (based on Eta), a third-party components entry, and the full GPL-3.0 license to the About page.</string>
   <string name="update_log_history_title">Version timeline</string>
   <string name="update_log_history_note">All versions from 0.4 onward are kept. New entries are only appended, never removed.</string>
   <string name="update_log_v07_fix_deepseek">Fixed DeepSeek account sign-in.</string>

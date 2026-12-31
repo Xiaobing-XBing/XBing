@@ -515,8 +515,12 @@
   <string name="update_log_add_source_repo">关于页增加源代码仓库入口，更新频道改为 QQ 频道。</string>
   <string name="update_log_fix_icon_text_scale">统一品牌图和标题的字号比例，调整设置图标与文字的视觉大小，并移除侧栏品牌处多余的小字。</string>
   <string name="update_log_fix_lossless_images">启动图改用无损 WebP，PNG 图标无损压缩；品牌图、服务商标识和聊天图片启用高质量缩放，保持原始比例，减少缩放模糊。</string>
+  <string name="update_log_fix_accessibility_visible">设置页始终显示“强制保持无障碍”开关。</string>
+  <string name="update_log_fix_concise_copy">精简首页和模块介绍文案，去掉夸张表述。</string>
   <string name="update_log_add_ios_motion">页面转场改为短阻尼弹簧，主卡片加入轻微按压回弹，手感更接近 iOS。</string>
   <string name="update_log_add_startup_update">软件启动时自动检查更新；发现新版本会弹出提醒，支持软件内下载和浏览器下载。</string>
+  <string name="update_log_add_about_redesign">关于页改版：按“更新 / 项目 / 作者”分组，保留更新频道和快手入口。</string>
+  <string name="update_log_add_about_sources">关于页新增来源说明（基于 Eta 修改）、第三方组件入口和 GPL-3.0 许可全文。</string>
   <string name="update_log_history_title">版本时间线</string>
   <string name="update_log_history_note">0.4 起的全部版本均保留，后续只追加，不删除。</string>
   <string name="update_log_v07_fix_deepseek">修复 DeepSeek 账号登录失败。</string>
