@@ -117,7 +117,8 @@ jobs:
           signer_sha="$(sed -nE 's/.*"signerSha256": "([0-9a-f]{64})".*/\1/p' \
             "$out_dir/update-manifest.json")"
           apk_cert_sha="$("$apksigner_path" verify --print-certs "$out_dir/$apk_name" | \
-            awk -F': ' '/Signer #1 certificate SHA-256 digest:/ {print $2; exit}')"
+            sed -nE 's/.*certificate SHA-256 digest: ([0-9a-fA-F]{64}).*/\1/p' | \
+            head -n 1 | tr 'A-F' 'a-f')"
           if [[ -z "$signer_sha" || -z "$apk_cert_sha" || "$signer_sha" != "$apk_cert_sha" ]]; then
             echo "::error::更新清单的签名证书与 APK 签名证书不一致。"
             exit 1
