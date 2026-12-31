@@ -1,0 +1,21 @@
+XBing
+=====
+
+Original project:
+  Eta
+  https://github.com/Mangi-11/Eta
+  Copyright (C) Eta authors and contributors
+
+Modified version:
+  XBing
+  https://github.com/Xiaobing-XBing/XBing
+  Modifications and maintenance: Xiaobing (小丙), 2026
+
+This is a modified version of Eta, distributed under the GNU General
+Public License, version 3. See LICENSE for the full license text.
+
+Third-party components and their licenses are listed in
+docs/THIRD_PARTY_NOTICES.md.
+
+XBing is not affiliated with or endorsed by the Eta project, its authors,
+or its contributors.
