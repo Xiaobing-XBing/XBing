@@ -11,6 +11,7 @@ import io.github.mangi.eta.agent.mcp.server.McpServerHostSettingsRepository
 import io.github.mangi.eta.config.Prefs
 import io.github.mangi.eta.core.AppStrings
 import java.util.concurrent.CopyOnWriteArraySet
+import kotlinx.coroutines.CoroutineScope
 
 /**
  * 模块 UI 进程的 Application。
@@ -35,7 +36,10 @@ class EtaApp : Application(), XposedServiceHelper.OnServiceListener {
         if (!AppProcessPolicy.shouldInitializeFullRuntime(Application.getProcessName(), packageName)) {
             return
         }
-        container = AppContainer(this).also(AppContainer::initialize)
+        container = AppContainer(this).also {
+            containerInstance = it
+            it.initialize()
+        }
         McpServerHostSettingsRepository.init(this)
         XposedServiceHelper.registerListener(this)
     }
@@ -66,6 +70,12 @@ class EtaApp : Application(), XposedServiceHelper.OnServiceListener {
         @Volatile
         var serviceInstance: XposedService? = null
             private set
+
+        @Volatile
+        private var containerInstance: AppContainer? = null
+
+        internal val applicationScope: CoroutineScope?
+            get() = containerInstance?.applicationScope
 
         private val listeners = CopyOnWriteArraySet<ServiceStateListener>()
         private val mainHandler = Handler(Looper.getMainLooper())

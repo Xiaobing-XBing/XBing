@@ -16,7 +16,7 @@ internal fun persistSetting(
     fallbackScope: CoroutineScope,
     block: suspend () -> Unit,
 ) {
-    val targetScope = EtaApp.container?.applicationScope ?: fallbackScope
+    val targetScope = EtaApp.applicationScope ?: fallbackScope
     // 从调用线程立即开始，保证连续修改按用户操作顺序进入 DataStore 队列。
     targetScope.launch(start = CoroutineStart.UNDISPATCHED) {
         try {
