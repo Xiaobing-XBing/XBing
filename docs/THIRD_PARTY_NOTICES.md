@@ -30,6 +30,8 @@ XBing 使用 [Nimbus JOSE + JWT](https://connect2id.com/products/nimbus-jose-jwt
 
 XBing 的应用界面使用 [Miuix](https://github.com/compose-miuix-ui/miuix)（采用 [Apache License 2.0](https://github.com/compose-miuix-ui/miuix/blob/main/LICENSE)）。依赖版本以 `gradle/libs.versions.toml` 为准。
 
+关于页的动态背景效果改编自 compose-miuix-ui 的动态背景示例，相关源码文件保留 Apache-2.0 标识；许可全文随 APK 保存在 [`assets/licenses/miuix-Apache-2.0.txt`](../app/src/main/assets/licenses/miuix-Apache-2.0.txt)。
+
 ## DexKit
 
 XBing 使用 [DexKit](https://github.com/LuckyPray/DexKit) 解析系统应用的 DEX 特征，定位经过混淆的 Hook 目标。依赖版本以 `gradle/libs.versions.toml` 为准，官方发布记录见 [Releases](https://github.com/LuckyPray/DexKit/releases)。

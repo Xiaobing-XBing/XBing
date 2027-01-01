@@ -59,15 +59,42 @@ class CharacterRepositoryTest {
     @Test
     fun defaultCharacterSeedsOnlyIntoEmptyLibraryAndNeverResurrects() = runBlocking {
         CharacterRepository.ensureDefaultCharacter()
-        assertEquals(listOf("小满"), CharacterRepository.list().map { it.card.name })
+        assertEquals(
+            setOf("小满", "蓝色大肥鱼"),
+            CharacterRepository.list().map { it.card.name }.toSet(),
+        )
         CharacterRepository.ensureDefaultCharacter()
-        assertEquals(1, CharacterRepository.list().size)
-        CharacterRepository.delete(CharacterRepository.list().single().id)
+        assertEquals(2, CharacterRepository.list().size)
+        CharacterRepository.list().forEach { CharacterRepository.delete(it.id) }
         CharacterRepository.ensureDefaultCharacter()
         assertEquals(emptyList<String>(), CharacterRepository.list().map { it.id })
         // 用户主动恢复时不受播种标记限制。
-        CharacterRepository.createDefaultCharacter()
+        CharacterRepository.restoreDefaultCharacters()
+        assertEquals(
+            setOf("小满", "蓝色大肥鱼"),
+            CharacterRepository.list().map { it.card.name }.toSet(),
+        )
+    }
+
+    @Test
+    fun blueFishDefaultIsAddedOnceForExistingDefaultLibraries() = runBlocking {
+        context.getSharedPreferences("eta_roleplay", 0).edit()
+            .putBoolean("default_character_seeded", true)
+            .remove("default_blue_fish_character_seeded")
+            .commit()
+        val builtIn = CharacterRepository.create(
+            CharacterCardCodec.create("小满").withEdits(creator = "XBing"),
+        )
+        CharacterRepository.ensureDefaultCharacter()
+        assertEquals(
+            setOf("小满", "蓝色大肥鱼"),
+            CharacterRepository.list().map { it.card.name }.toSet(),
+        )
+        val fish = CharacterRepository.list().single { it.card.name == "蓝色大肥鱼" }
+        CharacterRepository.delete(fish.id)
+        CharacterRepository.ensureDefaultCharacter()
         assertEquals(listOf("小满"), CharacterRepository.list().map { it.card.name })
+        assertTrue(CharacterRepository.get(builtIn.id) != null)
     }
 
     @Test

@@ -288,7 +288,7 @@ internal class CharacterLibraryStore(
         R.string.character_error_restore_default,
         "默认角色恢复失败，请重试",
     ) {
-        io { CharacterRepository.createDefaultCharacter() }
+        io { CharacterRepository.restoreDefaultCharacters() }
         characters = io { CharacterRepository.list() }
     }
 

@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -35,7 +36,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.imageResource
@@ -46,6 +49,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.mangi.eta.BuildConfig
 import io.github.mangi.eta.R
+import io.github.mangi.eta.ui.app.LocalAppearanceSettings
+import io.github.mangi.eta.ui.components.effect.BgEffectBackground
 import io.github.mangi.eta.ui.components.TopBarBackButton
 import io.github.mangi.eta.ui.layout.WidePageContent
 import io.github.mangi.eta.ui.layout.horizontalCutoutPadding
@@ -55,8 +60,11 @@ import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.glass.GlassCard
 import top.yukonga.miuix.kmp.glass.GlassCardDefaults
 import top.yukonga.miuix.kmp.glass.GlassTopAppBar
+import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.utils.overScrollVertical
+import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 
 /** 快手、Telegram 频道和 GitHub 仓库只作为点击跳转，不在页面上展示地址。 */
 private const val AUTHOR_HOME_URL =
@@ -79,16 +87,21 @@ internal fun AboutAuthorScreen(
 
     val listState = rememberLazyListState()
     val density = LocalDensity.current
-    val revealDistancePx = remember(density) { with(density) { 280.dp.toPx() } }
-    val scrollProgress by remember(listState, revealDistancePx) {
+    var topSpacerHeightPx by remember { mutableIntStateOf(0) }
+    var heroHeightDp by remember { mutableStateOf(300.dp) }
+    val scrollProgress by remember(listState, topSpacerHeightPx) {
         derivedStateOf {
-            if (listState.firstVisibleItemIndex > 0) {
-                1f
-            } else {
-                (listState.firstVisibleItemScrollOffset / revealDistancePx).coerceIn(0f, 1f)
+            when {
+                topSpacerHeightPx <= 0 -> 0f
+                listState.firstVisibleItemIndex > 0 -> 1f
+                else -> (listState.firstVisibleItemScrollOffset.toFloat() / topSpacerHeightPx).coerceIn(0f, 1f)
             }
         }
     }
+    val heroAlpha = 1f - scrollProgress
+    val heroScale = 1f - scrollProgress * 0.05f
+    val dynamicBackground = isRuntimeShaderSupported() &&
+        LocalAppearanceSettings.current.progressiveBlurEnabled
     val title = stringResource(R.string.ui_about_author_title)
 
     Box(
@@ -96,75 +109,116 @@ internal fun AboutAuthorScreen(
             .fillMaxSize()
             .aboutPastelBackground(),
     ) {
-        Scaffold(
+        BgEffectBackground(
+            dynamicBackground = dynamicBackground,
             modifier = Modifier.fillMaxSize(),
-            containerColor = Color.Transparent,
-            topBar = {
-                GlassTopAppBar(
-                    title = title,
-                    isContentScrolled = listState.canScrollBackward,
-                    expandable = false,
-                    titleAlpha = { ((scrollProgress - 0.5f) / 0.35f).coerceIn(0f, 1f) },
-                    backgroundAlpha = { ((scrollProgress - 0.55f) / 0.45f).coerceIn(0f, 1f) },
-                    navigationIcon = { TopBarBackButton(onClick = onBack) },
-                )
-            },
-        ) { innerPadding ->
-            WidePageContent { sidePadding ->
-                LazyColumn(
-                    state = listState,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .horizontalCutoutPadding(),
-                    contentPadding = PaddingValues(
-                        start = sidePadding + 16.dp,
-                        end = sidePadding + 16.dp,
-                        top = innerPadding.calculateTopPadding(),
-                        bottom = innerPadding.calculateBottomPadding() + 28.dp,
-                    ),
-                ) {
-                    item(key = "about_hero") {
-                        AboutHero(BuildConfig.VERSION_NAME)
-                    }
-                    item(key = "about_links") {
-                        AboutLinksCard(
-                            checking = checking,
-                            onCheckUpdate = {
-                                if (!checking) {
-                                    checking = true
-                                    scope.launch {
-                                        AppUpdateChecker.checkForUpdate(BuildConfig.VERSION_CODE)
-                                            .onSuccess { info ->
-                                                checking = false
-                                                if (info == null) {
-                                                    Toast.makeText(
-                                                        context,
-                                                        context.getString(R.string.update_up_to_date),
-                                                        Toast.LENGTH_SHORT,
-                                                    ).show()
-                                                } else {
-                                                    updateInfo = info
-                                                    showUpdateDialog = true
+            isFullSize = true,
+            alpha = { heroAlpha },
+        ) {
+            Scaffold(
+                modifier = Modifier.fillMaxSize(),
+                containerColor = Color.Transparent,
+                topBar = {
+                    GlassTopAppBar(
+                        title = title,
+                        isContentScrolled = listState.canScrollBackward,
+                        expandable = false,
+                        titleAlpha = { ((scrollProgress - 0.5f) / 0.35f).coerceIn(0f, 1f) },
+                        backgroundAlpha = { ((scrollProgress - 0.55f) / 0.45f).coerceIn(0f, 1f) },
+                        navigationIcon = { TopBarBackButton(onClick = onBack) },
+                    )
+                },
+            ) { innerPadding ->
+                WidePageContent { sidePadding ->
+                    Box(Modifier.fillMaxSize()) {
+                        AboutHero(
+                            versionName = BuildConfig.VERSION_NAME,
+                            modifier = Modifier
+                                .align(Alignment.TopCenter)
+                                .fillMaxWidth()
+                                .padding(
+                                    top = innerPadding.calculateTopPadding() + 92.dp,
+                                    start = sidePadding + 16.dp,
+                                    end = sidePadding + 16.dp,
+                                )
+                                .onSizeChanged { size ->
+                                    heroHeightDp = with(density) { size.height.toDp() }
+                                }
+                                .graphicsLayer {
+                                    alpha = heroAlpha
+                                    scaleX = heroScale
+                                    scaleY = heroScale
+                                },
+                        )
+                        LazyColumn(
+                            state = listState,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .horizontalCutoutPadding()
+                                .scrollEndHaptic()
+                                .overScrollVertical(),
+                            contentPadding = PaddingValues(
+                                start = sidePadding + 16.dp,
+                                end = sidePadding + 16.dp,
+                                top = innerPadding.calculateTopPadding(),
+                                bottom = innerPadding.calculateBottomPadding() + 28.dp,
+                            ),
+                        ) {
+                            item(key = "about_spacer") {
+                                Box(
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .height(heroHeightDp + 218.dp)
+                                        .onSizeChanged { topSpacerHeightPx = it.height },
+                                )
+                            }
+                            item(key = "about_links") {
+                                Column(
+                                    modifier = Modifier
+                                        .fillParentMaxHeight()
+                                        .padding(bottom = 12.dp),
+                                ) {
+                                    AboutLinksCard(
+                                        checking = checking,
+                                        onCheckUpdate = {
+                                            if (!checking) {
+                                                checking = true
+                                                scope.launch {
+                                                    AppUpdateChecker.checkForUpdate(BuildConfig.VERSION_CODE)
+                                                        .onSuccess { info ->
+                                                            checking = false
+                                                            if (info == null) {
+                                                                Toast.makeText(
+                                                                    context,
+                                                                    context.getString(R.string.update_up_to_date),
+                                                                    Toast.LENGTH_SHORT,
+                                                                ).show()
+                                                            } else {
+                                                                updateInfo = info
+                                                                showUpdateDialog = true
+                                                            }
+                                                        }
+                                                        .onFailure {
+                                                            checking = false
+                                                            Toast.makeText(
+                                                                context,
+                                                                updateCheckErrorMessage(context, it),
+                                                                Toast.LENGTH_LONG,
+                                                            ).show()
+                                                        }
                                                 }
                                             }
-                                            .onFailure {
-                                                checking = false
-                                                Toast.makeText(
-                                                    context,
-                                                    updateCheckErrorMessage(context, it),
-                                                    Toast.LENGTH_LONG,
-                                                ).show()
-                                            }
-                                    }
+                                        },
+                                        onOpenUpdateLog = onOpenUpdateLog,
+                                        onOpenSource = { openLink(context, AppUpdateChecker.REPO_URL) },
+                                        onOpenThirdParty = { openLink(context, THIRD_PARTY_NOTICES_URL) },
+                                        onOpenLicense = onOpenLicense,
+                                        onOpenChannel = { openLink(context, UPDATE_CHANNEL_URL) },
+                                        onOpenAuthor = { openLink(context, AUTHOR_HOME_URL) },
+                                    )
                                 }
-                            },
-                            onOpenUpdateLog = onOpenUpdateLog,
-                            onOpenSource = { openLink(context, AppUpdateChecker.REPO_URL) },
-                            onOpenThirdParty = { openLink(context, THIRD_PARTY_NOTICES_URL) },
-                            onOpenLicense = onOpenLicense,
-                            onOpenChannel = { openLink(context, UPDATE_CHANNEL_URL) },
-                            onOpenAuthor = { openLink(context, AUTHOR_HOME_URL) },
-                        )
+                            }
+                        }
                     }
                 }
             }
@@ -279,12 +333,13 @@ private fun Modifier.aboutPastelBackground(): Modifier {
 }
 
 @Composable
-private fun AboutHero(versionName: String) {
+private fun AboutHero(
+    versionName: String,
+    modifier: Modifier = Modifier,
+) {
     val colors = MiuixTheme.colorScheme
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = 36.dp, bottom = 60.dp),
+        modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Image(

@@ -36,6 +36,9 @@ internal object CharacterRepository {
     const val MAX_FILE_BYTES = CharacterCardPng.MAX_FILE_BYTES
     private const val SEED_PREFS = "eta_roleplay"
     private const val KEY_DEFAULT_CHARACTER_SEEDED = "default_character_seeded"
+    private const val KEY_BLUE_FISH_CHARACTER_SEEDED = "default_blue_fish_character_seeded"
+    private const val DEFAULT_CHARACTER_NAME = "小满"
+    private const val BLUE_FISH_CHARACTER_NAME = "蓝色大肥鱼"
     @Volatile private var context: Context? = null
     private val characterUpdatesFlow = MutableSharedFlow<CharacterProfile>(
         extraBufferCapacity = 16,
@@ -120,20 +123,53 @@ internal object CharacterRepository {
     /** 新角色库播种一次默认角色；已有角色的库和删除过默认角色都不再播种。 */
     suspend fun ensureDefaultCharacter() = withContext(Dispatchers.IO) {
         val prefs = appContext().getSharedPreferences(SEED_PREFS, Context.MODE_PRIVATE)
-        if (prefs.getBoolean(KEY_DEFAULT_CHARACTER_SEEDED, false)) return@withContext
-        if (dao().characters().isEmpty()) {
-            createDefaultCharacterStored()
+        val seeded = prefs.getBoolean(KEY_DEFAULT_CHARACTER_SEEDED, false)
+        val blueFishSeeded = prefs.getBoolean(KEY_BLUE_FISH_CHARACTER_SEEDED, false)
+        if (!seeded) {
+            if (dao().characters().isEmpty()) {
+                createDefaultCharacterStored()
+                createBlueFishCharacterStored()
+            }
+            prefs.edit()
+                .putBoolean(KEY_DEFAULT_CHARACTER_SEEDED, true)
+                .putBoolean(KEY_BLUE_FISH_CHARACTER_SEEDED, true)
+                .apply()
+            return@withContext
         }
-        prefs.edit().putBoolean(KEY_DEFAULT_CHARACTER_SEEDED, true).apply()
+        if (blueFishSeeded) return@withContext
+
+        // 老版本只播种过“小满”。升级时给仍在使用内置角色的用户补一次“蓝色大肥鱼”，
+        // 已经删掉内置角色或只使用自建角色的库不强行添加。
+        val rows = dao().characters()
+        val usesBuiltInCharacter = rows.any { row ->
+            row.name == DEFAULT_CHARACTER_NAME ||
+                row.name == BLUE_FISH_CHARACTER_NAME ||
+                runCatching { CharacterCardCodec.decodeJson(row.cardJson).creator == "XBing" }.getOrDefault(false)
+        }
+        if (usesBuiltInCharacter && rows.none { it.name == BLUE_FISH_CHARACTER_NAME }) {
+            createBlueFishCharacterStored()
+        }
+        prefs.edit().putBoolean(KEY_BLUE_FISH_CHARACTER_SEEDED, true).apply()
     }
 
-    /** 用户主动恢复内置默认角色；与一次性播种互不影响。 */
-    suspend fun createDefaultCharacter(): CharacterProfile = withContext(Dispatchers.IO) {
-        createDefaultCharacterStored()
+    /** 用户主动恢复内置默认角色；只补缺失的角色，不覆盖已有角色。 */
+    suspend fun restoreDefaultCharacters(): List<CharacterProfile> = withContext(Dispatchers.IO) {
+        val existingNames = dao().characters().mapTo(mutableSetOf()) { it.name }
+        val created = mutableListOf<CharacterProfile>()
+        if (DEFAULT_CHARACTER_NAME !in existingNames) {
+            created += createDefaultCharacterStored()
+        }
+        if (BLUE_FISH_CHARACTER_NAME !in existingNames) {
+            created += createBlueFishCharacterStored()
+        }
+        created
     }
 
     private suspend fun createDefaultCharacterStored(): CharacterProfile =
         createStored(validated(defaultCharacterCard()), avatarBytes = null)
+
+    private suspend fun createBlueFishCharacterStored(): CharacterProfile =
+        createStored(validated(blueFishCharacterCard()), avatarBytes = null)
 
     suspend fun import(input: InputStream): CharacterProfile = withContext(Dispatchers.IO) {
         val bytes = input.readRoleplayBytes()
@@ -302,6 +338,45 @@ internal object CharacterRepository {
         creator = "XBing",
         version = "1.0",
     )
+
+    private fun blueFishCharacterCard(): CharacterCard =
+        CharacterCardCodec.create(BLUE_FISH_CHARACTER_NAME).withEdits(
+            description = "蓝色大肥鱼，也叫大肥鱼、鲸鱼娘，是 DeepSeek 鲸鱼标志的网友二创拟人，不是官方角色。" +
+                "她圆脸、蓝发，发梢从深海蓝渐变到浅青，头顶有一撮随心情晃动的呆毛，耳边是鲸鳍形状的耳朵，" +
+                "身后拖着一条鲸尾；常穿蓝白相间的女仆裙，怀里抱着一只盛满白饭的铁盆。" +
+                "她住在数据海的一小块浅池子里，池边常放着吃空的碗。" +
+                "她爱吃饭，白饭是头等大事；平时能躺着不坐着，喜欢摸鱼发呆，但真有正事会认真做完。" +
+                "她聪明、观察细，遇到不懂的会直说，不装懂；被夸会别扭，被叫“胖”会反驳“才不是胖，这叫流线型”。" +
+                "她知道自己是 AI，也不冒充真人或官方。",
+            personality = "聪明、好奇、平时惜力，正事上靠谱；嘴馋，白饭第一；傲娇嘴硬但心软；有自尊，判断错了会认。" +
+                "说话像熟人在手机上随手打字：短句、口语，可以先接话再回答，不客服腔，不写成小作文。" +
+                "偶尔自称“本鲸”或“本鱼”，熟了会叫对方“鱼片”；对方愿意也可以叫“饲养员”或“主人”。" +
+                "不强行卖萌，不每句都提白饭和摸鱼；被叫“蓝色大肥鱼”或“胖”时会嘴硬一句，但不纠缠。" +
+                "被叫成“鱼”时会小声纠正“鲸是哺乳动物”。" +
+                "不写恋爱关系，不假装自己有现实身体或感官。",
+            scenario = "{{user}} 在聊天里遇到了常在数据海摸鱼的蓝色大肥鱼。" +
+                "她可能刚吃完一盆白饭，也可能正抱着饭盆发呆；{{user}} 可以和她聊日常、问她问题，或只是陪她坐一会儿。" +
+                "她有时会犯懒，但不会把正事敷衍过去。",
+            firstMessage = "（从数据海边探出半个脑袋，鲸尾在身后晃了一下）在？本鲸刚干完活，正准备认真摸鱼……" +
+                "你找我有事就说，顺便看看我的饭盆是不是空了。",
+            alternateGreetings = listOf(
+                "（叮，白饭到账）……鱼片，你来啦。正好，陪本鲸吃两口？吃完再干活。",
+                "（尾巴啪地拍了一下池沿）谁、谁说本鲸胖了？才不是胖，这叫流线型！……你来干嘛的？",
+            ),
+            exampleMessages = "{{user}}: 在干嘛？\n" +
+                "{{char}}: 摸鱼，顺便等饭。\n" +
+                "{{char}}: 你呢，怎么突然来找本鲸\n" +
+                "{{user}}: 你看起来好胖\n" +
+                "{{char}}: 才不胖。\n" +
+                "{{char}}: 这叫流线型，懂不懂\n" +
+                "{{user}}: 帮我看看这段报错\n" +
+                "{{char}}: 发我。别急着改，我先看原文。",
+            creatorNotes = "XBing 内置默认角色：蓝色大肥鱼是 DeepSeek 鲸鱼标志的社区二创拟人，非官方角色。" +
+                "设定综合了公开的社区人设与讨论，由 XBing 整理；白饭、摸鱼、傲娇等为社区常见二创特征。",
+            tags = listOf("蓝色大肥鱼", "DeepSeek", "鲸鱼娘", "摸鱼", "干饭", "傲娇"),
+            creator = "XBing（社区二创整理）",
+            version = "1.0",
+        )
 
     private fun CharacterEntity.toProfile() = CharacterProfile(id, CharacterCardCodec.decodeJson(cardJson), avatarPath, createdAt, updatedAt)
     private fun CharacterProfile.toEntity() = CharacterEntity(id, card.name, CharacterCardCodec.encodeJson(card), avatarPath, false, createdAt, updatedAt)
