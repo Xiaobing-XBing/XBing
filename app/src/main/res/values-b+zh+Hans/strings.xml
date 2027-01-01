@@ -513,6 +513,7 @@
   <string name="update_log_add_dynamic_about_background">关于页加入动态渐变背景，滚动时图标和名称会淡出缩小，并支持回弹滑动。</string>
   <string name="update_log_add_blue_fish_character">角色扮演新增内置默认角色“蓝色大肥鱼”。</string>
   <string name="update_log_add_restore_default_characters">恢复默认角色现在会补齐缺失的内置角色，不覆盖已有角色。</string>
+  <string name="update_log_add_3d_brand_icon">换用全新 3D XBing 图标：深蓝到紫色的渐变底色、立体 XB 字标和柔光；关于页、设置页、对话页的品牌头像、桌面图标和通知图标统一换新。</string>
   <string name="update_log_fix_update_permission_gate">软件内下载会先检查文件访问和安装未知应用权限，缺少时引导授权；授权后自动回到软件继续下载。</string>
   <string name="update_log_fix_update_auto_install">下载完成并通过校验后自动打开系统安装界面；系统不允许后台弹出时会保留通知栏安装入口。</string>
   <string name="update_log_fix_update_cleanup">安装完成后自动删除下载的安装包、校验文件和临时下载文件。</string>

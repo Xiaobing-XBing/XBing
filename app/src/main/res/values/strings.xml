@@ -507,6 +507,7 @@
   <string name="update_log_add_dynamic_about_background">About XBing now has an animated color background; the logo fades and shrinks while scrolling, and the page supports scroll bounce.</string>
   <string name="update_log_add_blue_fish_character">Roleplay now includes a built-in default character, “Big Blue Fish” (Blue Fat Fish).</string>
   <string name="update_log_add_restore_default_characters">Restoring default characters now fills in missing built-in characters without overwriting existing ones.</string>
+  <string name="update_log_add_3d_brand_icon">New 3D XBing icon with a deep-blue to purple gradient, 3D XB lettering, and soft glow; the About, settings, and chat brand marks, launcher icon, and notification icon now share it.</string>
   <string name="update_log_fix_update_permission_gate">In-app downloads now check file access and install-unknown-apps permission first, guide you to grant them, and start downloading automatically after you return.</string>
   <string name="update_log_fix_update_auto_install">After a verified download, XBing opens the system installer automatically; if Android blocks background launches, the notification remains available.</string>
   <string name="update_log_fix_update_cleanup">After installation, the downloaded APK, checksum file, and temporary download files are removed automatically.</string>
