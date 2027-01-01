@@ -10,16 +10,17 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -28,37 +29,34 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.mangi.eta.BuildConfig
 import io.github.mangi.eta.R
-import io.github.mangi.eta.ui.components.ScaffoldPage
-import io.github.mangi.eta.ui.components.rememberSymbolPainter
-import io.github.mangi.eta.ui.components.xbingCardFrame
-import top.yukonga.miuix.kmp.basic.BasicComponent
-import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.SmallTitle
+import io.github.mangi.eta.ui.components.TopBarBackButton
+import io.github.mangi.eta.ui.layout.WidePageContent
+import io.github.mangi.eta.ui.layout.horizontalCutoutPadding
+import kotlinx.coroutines.launch
+import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.glass.GlassCard
 import top.yukonga.miuix.kmp.glass.GlassCardDefaults
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.ChevronForward
-import top.yukonga.miuix.kmp.icon.symbol.Document
-import top.yukonga.miuix.kmp.icon.symbol.Download
-import top.yukonga.miuix.kmp.icon.symbol.Info
-import top.yukonga.miuix.kmp.icon.symbol.NewMessage
-import top.yukonga.miuix.kmp.icon.symbol.PrivacySecurity
-import top.yukonga.miuix.kmp.icon.symbol.ShortVideo
-import top.yukonga.miuix.kmp.symbol.VariableSymbol
+import top.yukonga.miuix.kmp.glass.GlassTopAppBar
+import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import kotlinx.coroutines.launch
 
 /** 快手、QQ 频道和 GitHub 仓库只作为点击跳转，不在页面上展示地址。 */
 private const val AUTHOR_HOME_URL =
@@ -66,11 +64,6 @@ private const val AUTHOR_HOME_URL =
 private const val UPDATE_CHANNEL_URL = "https://pd.qq.com/s/7qc6h9nfvm?b=9"
 private const val THIRD_PARTY_NOTICES_URL =
     "https://github.com/Xiaobing-XBing/XBing/blob/main/docs/THIRD_PARTY_NOTICES.md"
-
-private val HomeAccent = Color(0xFFFF6B95)
-private val ChannelAccent = Color(0xFF7C6CFF)
-private val VersionAccent = Color(0xFF2F7DF6)
-private val LicenseAccent = Color(0xFF21B58A)
 
 @Composable
 internal fun AboutAuthorScreen(
@@ -84,122 +77,96 @@ internal fun AboutAuthorScreen(
     var updateInfo by remember { mutableStateOf<AppUpdateInfo?>(null) }
     var showUpdateDialog by remember { mutableStateOf(false) }
 
-    ScaffoldPage(
-        title = stringResource(R.string.ui_about_author_title),
-        onBack = onBack,
+    val listState = rememberLazyListState()
+    val density = LocalDensity.current
+    val revealDistancePx = remember(density) { with(density) { 280.dp.toPx() } }
+    val scrollProgress by remember(listState, revealDistancePx) {
+        derivedStateOf {
+            if (listState.firstVisibleItemIndex > 0) {
+                1f
+            } else {
+                (listState.firstVisibleItemScrollOffset / revealDistancePx).coerceIn(0f, 1f)
+            }
+        }
+    }
+    val title = stringResource(R.string.ui_about_author_title)
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .aboutPastelBackground(),
     ) {
-        item(key = "about_brand") {
-            AboutBrandHeader(BuildConfig.VERSION_NAME)
-        }
-        item(key = "about_updates_title") {
-            SmallTitle(stringResource(R.string.about_section_updates))
-        }
-        item(key = "about_updates") {
-            AboutGlassCard {
-                AboutArrowRow(
-                    symbol = MiuixIcons.Symbol.Download,
-                    tint = VersionAccent,
-                    title = stringResource(R.string.about_check_update_title),
-                    summary = if (checking) {
-                        stringResource(R.string.about_check_update_checking)
-                    } else {
-                        stringResource(R.string.about_check_update_summary)
-                    },
-                    onClick = {
-                        if (!checking) {
-                            checking = true
-                            scope.launch {
-                                AppUpdateChecker.checkForUpdate(
-                                    BuildConfig.VERSION_CODE,
-                                )
-                                    .onSuccess { info ->
-                                        checking = false
-                                        if (info == null) {
-                                            Toast.makeText(
-                                                context,
-                                                context.getString(R.string.update_up_to_date),
-                                                Toast.LENGTH_SHORT,
-                                            ).show()
-                                        } else {
-                                            updateInfo = info
-                                            showUpdateDialog = true
-                                        }
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            containerColor = Color.Transparent,
+            topBar = {
+                GlassTopAppBar(
+                    title = title,
+                    isContentScrolled = listState.canScrollBackward,
+                    expandable = false,
+                    titleAlpha = { ((scrollProgress - 0.5f) / 0.35f).coerceIn(0f, 1f) },
+                    backgroundAlpha = { ((scrollProgress - 0.55f) / 0.45f).coerceIn(0f, 1f) },
+                    navigationIcon = { TopBarBackButton(onClick = onBack) },
+                )
+            },
+        ) { innerPadding ->
+            WidePageContent { sidePadding ->
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .horizontalCutoutPadding(),
+                    contentPadding = PaddingValues(
+                        start = sidePadding + 16.dp,
+                        end = sidePadding + 16.dp,
+                        top = innerPadding.calculateTopPadding(),
+                        bottom = innerPadding.calculateBottomPadding() + 28.dp,
+                    ),
+                ) {
+                    item(key = "about_hero") {
+                        AboutHero(BuildConfig.VERSION_NAME)
+                    }
+                    item(key = "about_links") {
+                        AboutLinksCard(
+                            checking = checking,
+                            onCheckUpdate = {
+                                if (!checking) {
+                                    checking = true
+                                    scope.launch {
+                                        AppUpdateChecker.checkForUpdate(BuildConfig.VERSION_CODE)
+                                            .onSuccess { info ->
+                                                checking = false
+                                                if (info == null) {
+                                                    Toast.makeText(
+                                                        context,
+                                                        context.getString(R.string.update_up_to_date),
+                                                        Toast.LENGTH_SHORT,
+                                                    ).show()
+                                                } else {
+                                                    updateInfo = info
+                                                    showUpdateDialog = true
+                                                }
+                                            }
+                                            .onFailure {
+                                                checking = false
+                                                Toast.makeText(
+                                                    context,
+                                                    updateCheckErrorMessage(context, it),
+                                                    Toast.LENGTH_LONG,
+                                                ).show()
+                                            }
                                     }
-                                    .onFailure {
-                                        checking = false
-                                        Toast.makeText(
-                                            context,
-                                            updateCheckErrorMessage(context, it),
-                                            Toast.LENGTH_LONG,
-                                        ).show()
-                                    }
-                            }
-                        }
-                    },
-                )
-                AboutArrowRow(
-                    symbol = MiuixIcons.Symbol.Document,
-                    tint = VersionAccent,
-                    title = stringResource(R.string.about_update_log_title),
-                    summary = stringResource(R.string.about_update_log_summary),
-                    onClick = onOpenUpdateLog,
-                )
-                AboutArrowRow(
-                    symbol = MiuixIcons.Symbol.Info,
-                    tint = VersionAccent,
-                    title = stringResource(R.string.about_github_releases_title),
-                    summary = stringResource(R.string.about_github_releases_summary),
-                    onClick = { openLink(context, AppUpdateChecker.RELEASES_URL) },
-                )
-            }
-        }
-        item(key = "about_project_title") {
-            SmallTitle(stringResource(R.string.about_section_project))
-        }
-        item(key = "about_project") {
-            AboutGlassCard {
-                AboutArrowRow(
-                    symbol = MiuixIcons.Symbol.Document,
-                    tint = VersionAccent,
-                    title = stringResource(R.string.about_source_repo_title),
-                    summary = stringResource(R.string.about_source_repo_summary),
-                    onClick = { openLink(context, AppUpdateChecker.REPO_URL) },
-                )
-                AboutArrowRow(
-                    symbol = MiuixIcons.Symbol.Info,
-                    tint = VersionAccent,
-                    title = stringResource(R.string.about_third_party_title),
-                    summary = stringResource(R.string.about_third_party_summary),
-                    onClick = { openLink(context, THIRD_PARTY_NOTICES_URL) },
-                )
-                AboutArrowRow(
-                    symbol = MiuixIcons.Symbol.PrivacySecurity,
-                    tint = LicenseAccent,
-                    title = stringResource(R.string.about_license_title),
-                    summary = stringResource(R.string.about_license_summary),
-                    onClick = onOpenLicense,
-                )
-            }
-        }
-        item(key = "about_author_title") {
-            SmallTitle(stringResource(R.string.about_section_author))
-        }
-        item(key = "about_author") {
-            AboutGlassCard {
-                AboutArrowRow(
-                    symbol = MiuixIcons.Symbol.NewMessage,
-                    tint = ChannelAccent,
-                    title = stringResource(R.string.about_update_channel_title),
-                    summary = stringResource(R.string.about_update_channel_summary),
-                    onClick = { openLink(context, UPDATE_CHANNEL_URL) },
-                )
-                AboutArrowRow(
-                    symbol = MiuixIcons.Symbol.ShortVideo,
-                    tint = HomeAccent,
-                    title = stringResource(R.string.about_author_homepage_title),
-                    summary = stringResource(R.string.about_author_homepage_summary),
-                    onClick = { openLink(context, AUTHOR_HOME_URL) },
-                )
+                                }
+                            },
+                            onOpenUpdateLog = onOpenUpdateLog,
+                            onOpenSource = { openLink(context, AppUpdateChecker.REPO_URL) },
+                            onOpenThirdParty = { openLink(context, THIRD_PARTY_NOTICES_URL) },
+                            onOpenLicense = onOpenLicense,
+                            onOpenChannel = { openLink(context, UPDATE_CHANNEL_URL) },
+                            onOpenAuthor = { openLink(context, AUTHOR_HOME_URL) },
+                        )
+                    }
+                }
             }
         }
     }
@@ -230,163 +197,197 @@ internal fun AboutAuthorScreen(
 }
 
 @Composable
-private fun AboutBrandHeader(versionName: String) {
-    val colors = MiuixTheme.colorScheme
-    GlassCard(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 12.dp)
-            .padding(top = 8.dp, bottom = 4.dp)
-            .xbingCardFrame(
-                borderColor = colors.primary.copy(alpha = 0.22f),
-                cornerRadius = 26.dp,
+private fun Modifier.aboutPastelBackground(): Modifier {
+    val isDark = MiuixTheme.colorScheme.background.luminance() < 0.5f
+    val base = if (isDark) {
+        Brush.verticalGradient(
+            colorStops = arrayOf(
+                0f to Color(0xFF0B1830),
+                0.45f to Color(0xFF191735),
+                1f to Color(0xFF2C1829),
             ),
-        cornerRadius = 26.dp,
-        insideMargin = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
-        colors = GlassCardDefaults.colors(
-            color = colors.surfaceContainer.copy(alpha = 0.84f),
-            contentColor = colors.onSurface,
-        ),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Image(
-                bitmap = ImageBitmap.imageResource(R.drawable.ic_brand_xbing),
-                contentDescription = null,
-                filterQuality = FilterQuality.High,
-                modifier = Modifier
-                    .size(46.dp)
-                    .clip(RoundedCornerShape(14.dp)),
+        )
+    } else {
+        Brush.verticalGradient(
+            colorStops = arrayOf(
+                0f to Color(0xFFD4E3FF),
+                0.42f to Color(0xFFE0DBFF),
+                0.76f to Color(0xFFF6DAF4),
+                1f to Color(0xFFFFE2E9),
+            ),
+        )
+    }
+    return background(base).drawBehind {
+        if (isDark) {
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(Color(0x552F6BFF), Color(0x002F6BFF)),
+                    center = Offset(size.width * 0.08f, size.height * 0.05f),
+                    radius = size.width * 0.85f,
+                ),
+                radius = size.width * 0.85f,
+                center = Offset(size.width * 0.08f, size.height * 0.05f),
             )
-            Spacer(Modifier.width(12.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = stringResource(R.string.app_name),
-                        style = MiuixTheme.textStyles.title3.copy(
-                            fontSize = 22.sp,
-                            lineHeight = 26.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            letterSpacing = (-0.3).sp,
-                        ),
-                        color = colors.onSurface,
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Box(
-                        modifier = Modifier
-                            .clip(CircleShape)
-                            .background(colors.primary.copy(alpha = 0.12f))
-                            .padding(horizontal = 8.dp, vertical = 3.dp),
-                    ) {
-                        Text(
-                            text = versionName,
-                            style = MiuixTheme.textStyles.footnote2.copy(
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Medium,
-                            ),
-                            color = colors.primary,
-                        )
-                    }
-                }
-                Spacer(Modifier.height(3.dp))
-                Text(
-                    text = stringResource(R.string.about_source_line),
-                    style = MiuixTheme.textStyles.footnote1.copy(
-                        fontSize = 12.5.sp,
-                        lineHeight = 18.sp,
-                    ),
-                    color = colors.onSurfaceVariantSummary,
-                )
-            }
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(Color(0x338A5CFF), Color(0x008A5CFF)),
+                    center = Offset(size.width * 0.92f, size.height * 0.28f),
+                    radius = size.width * 0.75f,
+                ),
+                radius = size.width * 0.75f,
+                center = Offset(size.width * 0.92f, size.height * 0.28f),
+            )
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(Color(0x44FF6B95), Color(0x00FF6B95)),
+                    center = Offset(size.width * 0.88f, size.height * 0.86f),
+                    radius = size.width * 0.9f,
+                ),
+                radius = size.width * 0.9f,
+                center = Offset(size.width * 0.88f, size.height * 0.86f),
+            )
+        } else {
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(Color(0x99FFFFFF), Color(0x00FFFFFF)),
+                    center = Offset(size.width * 0.5f, size.height * 0.22f),
+                    radius = size.width * 0.9f,
+                ),
+                radius = size.width * 0.9f,
+                center = Offset(size.width * 0.5f, size.height * 0.22f),
+            )
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(Color(0x559D8BFF), Color(0x009D8BFF)),
+                    center = Offset(size.width * 0.96f, size.height * 0.34f),
+                    radius = size.width * 0.8f,
+                ),
+                radius = size.width * 0.8f,
+                center = Offset(size.width * 0.96f, size.height * 0.34f),
+            )
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(Color(0x66FF9DB8), Color(0x00FF9DB8)),
+                    center = Offset(size.width * 0.9f, size.height * 0.86f),
+                    radius = size.width * 0.92f,
+                ),
+                radius = size.width * 0.92f,
+                center = Offset(size.width * 0.9f, size.height * 0.86f),
+            )
         }
     }
 }
 
 @Composable
-private fun AboutGlassCard(content: @Composable () -> Unit) {
-    GlassCard(
+private fun AboutHero(versionName: String) {
+    val colors = MiuixTheme.colorScheme
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp)
-            .padding(bottom = 14.dp)
-            .xbingCardFrame(
-                borderColor = MiuixTheme.colorScheme.primary.copy(alpha = 0.16f),
-            ),
-        cornerRadius = 26.dp,
-        insideMargin = PaddingValues(vertical = 4.dp),
-        colors = GlassCardDefaults.colors(
-            color = MiuixTheme.colorScheme.surfaceContainer.copy(alpha = 0.84f),
-            contentColor = MiuixTheme.colorScheme.onSurface,
-        ),
+            .padding(top = 36.dp, bottom = 60.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        content()
-    }
-}
-
-@Composable
-private fun AboutArrowRow(
-    symbol: VariableSymbol,
-    tint: Color,
-    title: String,
-    summary: String?,
-    onClick: () -> Unit,
-) {
-    BasicComponent(
-        startAction = { AboutIconTile(symbol, tint) },
-        endActions = {
-            Icon(
-                painter = rememberSymbolPainter(MiuixIcons.Symbol.ChevronForward),
-                contentDescription = null,
-                modifier = Modifier.size(20.dp).align(Alignment.CenterVertically),
-                tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-            )
-        },
-        onClick = onClick,
-        content = {
-            AboutRowText(title, summary)
-        },
-    )
-}
-
-@Composable
-private fun AboutRowText(title: String, summary: String?) {
-    Text(
-        text = title,
-        style = MiuixTheme.textStyles.body1.copy(
-            fontSize = 16.sp,
-            lineHeight = 22.sp,
-            fontWeight = FontWeight.Normal,
-            letterSpacing = 0.1.sp,
-        ),
-        color = MiuixTheme.colorScheme.onSurface,
-    )
-    if (!summary.isNullOrBlank()) {
-        Spacer(Modifier.height(2.dp))
+        Image(
+            bitmap = ImageBitmap.imageResource(R.drawable.ic_brand_xbing),
+            contentDescription = stringResource(R.string.app_name),
+            filterQuality = FilterQuality.High,
+            modifier = Modifier
+                .size(88.dp)
+                .clip(RoundedCornerShape(24.dp)),
+        )
+        Spacer(Modifier.height(14.dp))
         Text(
-            text = summary,
-            style = MiuixTheme.textStyles.footnote1.copy(
-                fontSize = 12.5.sp,
-                lineHeight = 18.sp,
-                fontWeight = FontWeight.Normal,
+            text = stringResource(R.string.app_name),
+            style = MiuixTheme.textStyles.title1.copy(
+                fontSize = 35.sp,
+                lineHeight = 40.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = (-0.8).sp,
             ),
-            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+            color = colors.onBackground,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(6.dp))
+        Text(
+            text = "v$versionName",
+            style = MiuixTheme.textStyles.body2.copy(
+                fontSize = 14.sp,
+                lineHeight = 20.sp,
+            ),
+            color = colors.onSurfaceVariantSummary,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = stringResource(R.string.about_source_line),
+            style = MiuixTheme.textStyles.footnote1.copy(
+                fontSize = 12.sp,
+                lineHeight = 18.sp,
+            ),
+            color = colors.onSurfaceVariantSummary.copy(alpha = 0.86f),
+            textAlign = TextAlign.Center,
         )
     }
 }
 
 @Composable
-private fun AboutIconTile(symbol: VariableSymbol, tint: Color) {
-    Box(
-        modifier = Modifier
-            .size(34.dp)
-            .clip(CircleShape)
-            .background(tint.copy(alpha = 0.14f)),
-        contentAlignment = Alignment.Center,
+private fun AboutLinksCard(
+    checking: Boolean,
+    onCheckUpdate: () -> Unit,
+    onOpenUpdateLog: () -> Unit,
+    onOpenSource: () -> Unit,
+    onOpenThirdParty: () -> Unit,
+    onOpenLicense: () -> Unit,
+    onOpenChannel: () -> Unit,
+    onOpenAuthor: () -> Unit,
+) {
+    val colors = MiuixTheme.colorScheme
+    val isLight = colors.background.luminance() >= 0.5f
+    GlassCard(
+        modifier = Modifier.fillMaxWidth(),
+        cornerRadius = 28.dp,
+        insideMargin = PaddingValues(vertical = 4.dp),
+        colors = GlassCardDefaults.colors(
+            color = if (isLight) {
+                Color.White.copy(alpha = 0.72f)
+            } else {
+                colors.surfaceContainer.copy(alpha = 0.74f)
+            },
+            contentColor = colors.onSurface,
+        ),
     ) {
-        Icon(
-            painter = rememberSymbolPainter(symbol),
-            contentDescription = null,
-            modifier = Modifier.size(18.dp),
-            tint = tint,
+        ArrowPreference(
+            title = if (checking) {
+                stringResource(R.string.about_check_update_checking)
+            } else {
+                stringResource(R.string.about_check_update_title)
+            },
+            onClick = onCheckUpdate,
+            enabled = !checking,
+        )
+        ArrowPreference(
+            title = stringResource(R.string.about_update_log_title),
+            onClick = onOpenUpdateLog,
+        )
+        ArrowPreference(
+            title = stringResource(R.string.about_source_repo_title),
+            onClick = onOpenSource,
+        )
+        ArrowPreference(
+            title = stringResource(R.string.about_third_party_title),
+            onClick = onOpenThirdParty,
+        )
+        ArrowPreference(
+            title = stringResource(R.string.about_license_title),
+            onClick = onOpenLicense,
+        )
+        ArrowPreference(
+            title = stringResource(R.string.about_update_channel_title),
+            onClick = onOpenChannel,
+        )
+        ArrowPreference(
+            title = stringResource(R.string.about_author_homepage_title),
+            onClick = onOpenAuthor,
         )
     }
 }
