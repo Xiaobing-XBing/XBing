@@ -9,35 +9,35 @@ import androidx.compose.ui.unit.sp
 import top.yukonga.miuix.kmp.theme.Colors
 import top.yukonga.miuix.kmp.theme.defaultTextStyles
 
-/** XBing 0.4 的唯一品牌色板，所有页面都从这里取用同一套深海/冰蓝视觉语言。 */
+/** XBing 的唯一品牌色板，所有页面都从这里取用同一套蓝紫/薰衣草视觉语言。 */
 internal object XbingPalette {
-    val Ink = Color(0xFF030812)
-    val Ocean = Color(0xFF06101F)
-    val MidOcean = Color(0xFF0A1A2D)
-    val DeepLine = Color(0xFF1D3552)
+    val Ink = Color(0xFF06031A)
+    val Ocean = Color(0xFF0C0924)
+    val MidOcean = Color(0xFF141033)
+    val DeepLine = Color(0xFF2A2252)
     val Cyan = Color(0xFF6FE4FF)
     val CyanStrong = Color(0xFF22C7E8)
     val CyanDeep = Color(0xFF0A7C9B)
-    val Ice = Color(0xFFEAF7FF)
-    val Violet = Color(0xFF8C7DFF)
+    val Ice = Color(0xFFF3EEFF)
+    val Violet = Color(0xFF9E8CFF)
     val Rose = Color(0xFFFF6B95)
     val Mint = Color(0xFF4FE0B2)
-    val LightPage = Color(0xFFEEF5FF)
+    val LightPage = Color(0xFFF5F1FF)
     val LightCard = Color(0xFFFFFFFF)
-    val LightLine = Color(0xFFC8D8EC)
+    val LightLine = Color(0xFFDAD2F0)
 }
 
 /** 页面渐变最顶部的颜色；顶栏遮罩复用它，避免出现色差和硬边。 */
 internal fun xbingPageTopColor(isDark: Boolean): Color =
-    if (isDark) Color(0xFF0B1F36) else Color(0xFFE7F1FF)
+    if (isDark) Color(0xFF1A1236) else Color(0xFFEFE9FF)
 
-/** 所有页面的共用背景：顶部一抹电光青，向下沉入深海蓝/冰蓝。 */
+/** 所有页面的共用背景：顶部一抹薰衣草紫，向下沉入深蓝紫/淡紫。 */
 internal fun xbingPageBackground(isDark: Boolean): Brush = if (isDark) {
     Brush.verticalGradient(
         colorStops = arrayOf(
             0f to xbingPageTopColor(true),
             0.34f to XbingPalette.Ocean,
-            0.70f to Color(0xFF040B15),
+            0.70f to Color(0xFF080615),
             1f to XbingPalette.Ink,
         ),
     )
@@ -45,8 +45,8 @@ internal fun xbingPageBackground(isDark: Boolean): Brush = if (isDark) {
     Brush.verticalGradient(
         colorStops = arrayOf(
             0f to xbingPageTopColor(false),
-            0.34f to Color(0xFFF4F9FF),
-            0.70f to Color(0xFFFBFCFF),
+            0.34f to Color(0xFFF7F3FF),
+            0.70f to Color(0xFFFCFAFF),
             1f to Color(0xFFFFFFFF),
         ),
     )
@@ -152,23 +152,23 @@ internal val XbingTextStyles = defaultTextStyles(
 )
 
 /**
- * 用深海蓝与电光青覆盖 Miuix 的默认配色，同时保留错误色，保证危险操作的语义不被品牌化吞掉。
- * 浅色仍保持高可读性的冷白冰蓝底色，不再沿用系统默认的灰白。
+ * 用深蓝紫与薰衣草紫覆盖 Miuix 的默认配色，同时保留错误色，保证危险操作的语义不被品牌化吞掉。
+ * 浅色仍保持高可读性的淡紫白底色，不再沿用系统默认的灰白。
  */
 internal fun Colors.asXbingColors(isDark: Boolean): Colors {
     val errorColors = this
-    val primaryColor = if (isDark) Color(0xFF6FE4FF) else Color(0xFF1677FF)
-    val onPrimaryColor = if (isDark) Color(0xFF003442) else Color.White
-    val secondaryColor = if (isDark) Color(0xFF4A5E78) else Color(0xFFC3D2E5)
-    val onSecondaryColor = if (isDark) Color(0xFFF2F8FF) else Color.White
+    val primaryColor = if (isDark) Color(0xFFB9A6FF) else Color(0xFF6D4DF5)
+    val onPrimaryColor = if (isDark) Color(0xFF2A1166) else Color.White
+    val secondaryColor = if (isDark) Color(0xFF675986) else Color(0xFFC8BDE5)
+    val onSecondaryColor = if (isDark) Color(0xFFF4EEFF) else Color.White
     return if (isDark) {
         copy(
             primary = primaryColor,
             onPrimary = onPrimaryColor,
-            primaryVariant = Color(0xFF2FAFC9),
-            onPrimaryVariant = Color(0xFFBFF8FF),
-            primaryContainer = Color(0xFF0B4A5D),
-            onPrimaryContainer = Color(0xFFC2F7FF),
+            primaryVariant = Color(0xFF8E77F0),
+            onPrimaryVariant = Color(0xFFE9E0FF),
+            primaryContainer = Color(0xFF2C1C5A),
+            onPrimaryContainer = Color(0xFFE7DEFF),
             secondary = secondaryColor,
             onSecondary = onSecondaryColor,
             secondaryVariant = primaryColor,
@@ -177,10 +177,10 @@ internal fun Colors.asXbingColors(isDark: Boolean): Colors {
             disabledOnSecondary = onSecondaryColor.copy(alpha = 0.55f),
             disabledSecondaryVariant = primaryColor.copy(alpha = 0.40f),
             disabledOnSecondaryVariant = onPrimaryColor.copy(alpha = 0.60f),
-            secondaryContainer = Color(0xFF152334),
-            onSecondaryContainer = Color(0xFFD8E5F4),
-            secondaryContainerVariant = Color(0xFF1E3046),
-            onSecondaryContainerVariant = Color(0xFFBED1E4),
+            secondaryContainer = Color(0xFF1B1430),
+            onSecondaryContainer = Color(0xFFE4DCF8),
+            secondaryContainerVariant = Color(0xFF241B3D),
+            onSecondaryContainerVariant = Color(0xFFCFC2E8),
             disabledPrimary = primaryColor.copy(alpha = 0.35f),
             disabledOnPrimary = onPrimaryColor.copy(alpha = 0.55f),
             disabledPrimaryButton = primaryColor.copy(alpha = 0.40f),
@@ -188,30 +188,30 @@ internal fun Colors.asXbingColors(isDark: Boolean): Colors {
             disabledPrimarySlider = primaryColor.copy(alpha = 0.35f),
             tertiaryContainer = Color(0xFF3A162B),
             onTertiaryContainer = Color(0xFFFFC1D9),
-            tertiaryContainerVariant = Color(0xFF241C32),
-            background = Color(0xFF06101F),
-            onBackground = Color(0xFFEAF6FF),
-            onBackgroundVariant = Color(0xFFA3C0DC),
-            surface = Color(0xFF081A2B),
-            onSurface = Color(0xFFF0FAFF),
-            surfaceVariant = Color(0xFF102338),
-            onSurfaceSecondary = Color(0xFFD8E9F8),
-            onSurfaceVariantSummary = Color(0xFFA9C1DA),
-            onSurfaceVariantActions = Color(0xFF8FACC8),
-            disabledOnSurface = Color(0xFF607F9F),
-            surfaceContainer = Color(0xFF0E2035),
-            onSurfaceContainer = Color(0xFFEEF8FF),
-            onSurfaceContainerVariant = Color(0xFFA0B9D4),
-            surfaceContainerHigh = Color(0xFF162D4A),
-            onSurfaceContainerHigh = Color(0xFFD9E8F6),
-            surfaceContainerHighest = Color(0xFF1E3C5F),
-            onSurfaceContainerHighest = Color(0xFFE8F2FB),
-            outline = Color(0xFF3E5F84),
-            dividerLine = Color(0xFF2B4867),
+            tertiaryContainerVariant = Color(0xFF201833),
+            background = Color(0xFF0B0820),
+            onBackground = Color(0xFFF3EEFF),
+            onBackgroundVariant = Color(0xFFB7AAD2),
+            surface = Color(0xFF0F0B26),
+            onSurface = Color(0xFFF8F4FF),
+            surfaceVariant = Color(0xFF18112F),
+            onSurfaceSecondary = Color(0xFFE0D8F2),
+            onSurfaceVariantSummary = Color(0xFFB7AAD2),
+            onSurfaceVariantActions = Color(0xFF9F92BF),
+            disabledOnSurface = Color(0xFF6C6288),
+            surfaceContainer = Color(0xFF150E2B),
+            onSurfaceContainer = Color(0xFFF2ECFF),
+            onSurfaceContainerVariant = Color(0xFFADA2C5),
+            surfaceContainerHigh = Color(0xFF1F1739),
+            onSurfaceContainerHigh = Color(0xFFE4DDF6),
+            surfaceContainerHighest = Color(0xFF291F48),
+            onSurfaceContainerHighest = Color(0xFFEDE6FB),
+            outline = Color(0xFF4D406E),
+            dividerLine = Color(0xFF382C56),
             windowDimming = Color.Black.copy(alpha = 0.68f),
-            sliderKeyPoint = Color(0x4D8AB6D6),
-            sliderKeyPointForeground = Color(0xFF6FE4FF),
-            sliderBackground = Color(0x26BFE9FF),
+            sliderKeyPoint = Color(0x4DB7A6FF),
+            sliderKeyPointForeground = Color(0xFFC2B0FF),
+            sliderBackground = Color(0x26C7B6FF),
             error = errorColors.error,
             onError = errorColors.onError,
             errorContainer = errorColors.errorContainer,
@@ -221,10 +221,10 @@ internal fun Colors.asXbingColors(isDark: Boolean): Colors {
         copy(
             primary = primaryColor,
             onPrimary = onPrimaryColor,
-            primaryVariant = Color(0xFF0E5FD8),
-            onPrimaryVariant = Color(0xFFE8F2FF),
-            primaryContainer = Color(0xFFDCEAFF),
-            onPrimaryContainer = Color(0xFF12365F),
+            primaryVariant = Color(0xFF5636DB),
+            onPrimaryVariant = Color(0xFFEFEAFF),
+            primaryContainer = Color(0xFFE6DEFF),
+            onPrimaryContainer = Color(0xFF301A70),
             secondary = secondaryColor,
             onSecondary = onSecondaryColor,
             secondaryVariant = primaryColor,
@@ -233,10 +233,10 @@ internal fun Colors.asXbingColors(isDark: Boolean): Colors {
             disabledOnSecondary = onSecondaryColor.copy(alpha = 0.55f),
             disabledSecondaryVariant = primaryColor.copy(alpha = 0.40f),
             disabledOnSecondaryVariant = onPrimaryColor.copy(alpha = 0.60f),
-            secondaryContainer = Color(0xFFE6EEF9),
-            onSecondaryContainer = Color(0xFF24364D),
-            secondaryContainerVariant = Color(0xFFD7E3F2),
-            onSecondaryContainerVariant = Color(0xFF40536B),
+            secondaryContainer = Color(0xFFEDE7FB),
+            onSecondaryContainer = Color(0xFF332356),
+            secondaryContainerVariant = Color(0xFFE0D7F5),
+            onSecondaryContainerVariant = Color(0xFF473866),
             disabledPrimary = primaryColor.copy(alpha = 0.35f),
             disabledOnPrimary = onPrimaryColor.copy(alpha = 0.55f),
             disabledPrimaryButton = primaryColor.copy(alpha = 0.40f),
@@ -245,29 +245,29 @@ internal fun Colors.asXbingColors(isDark: Boolean): Colors {
             tertiaryContainer = Color(0xFFFFE4EE),
             onTertiaryContainer = Color(0xFF7D174F),
             tertiaryContainerVariant = Color(0xFFFFF0F6),
-            background = Color(0xFFF1F7FF),
-            onBackground = Color(0xFF0B1B2B),
-            onBackgroundVariant = Color(0xFF56708D),
+            background = Color(0xFFF5F1FF),
+            onBackground = Color(0xFF17112B),
+            onBackgroundVariant = Color(0xFF665B81),
             surface = Color(0xFFFFFFFF),
-            onSurface = Color(0xFF0B1B2B),
-            surfaceVariant = Color(0xFFE9F1FE),
-            onSurfaceSecondary = Color(0xFF30475F),
-            onSurfaceVariantSummary = Color(0xFF5A718B),
-            onSurfaceVariantActions = Color(0xFF788FA8),
-            disabledOnSurface = Color(0xFFA7BCD3),
+            onSurface = Color(0xFF17112B),
+            surfaceVariant = Color(0xFFEEE8FC),
+            onSurfaceSecondary = Color(0xFF3E335B),
+            onSurfaceVariantSummary = Color(0xFF6D6189),
+            onSurfaceVariantActions = Color(0xFF9589AF),
+            disabledOnSurface = Color(0xFFB1A6C9),
             surfaceContainer = Color.White,
-            onSurfaceContainer = Color(0xFF0B1B2B),
-            onSurfaceContainerVariant = Color(0xFF667E96),
-            surfaceContainerHigh = Color(0xFFEAF2FF),
-            onSurfaceContainerHigh = Color(0xFF57708A),
-            surfaceContainerHighest = Color(0xFFDFEAFB),
-            onSurfaceContainerHighest = Color(0xFF1E344A),
-            outline = Color(0xFFC7D8EE),
-            dividerLine = Color(0xFFDCE7F5),
-            windowDimming = Color(0xFF00111F).copy(alpha = 0.38f),
-            sliderKeyPoint = Color(0x4D668CAA),
-            sliderKeyPointForeground = Color(0xFF1677FF),
-            sliderBackground = Color(0x1A1677FF),
+            onSurfaceContainer = Color(0xFF17112B),
+            onSurfaceContainerVariant = Color(0xFF6F638B),
+            surfaceContainerHigh = Color(0xFFEFE9FF),
+            onSurfaceContainerHigh = Color(0xFF5C517A),
+            surfaceContainerHighest = Color(0xFFE8E0FC),
+            onSurfaceContainerHighest = Color(0xFF2C2248),
+            outline = Color(0xFFD6CDEE),
+            dividerLine = Color(0xFFE6E0F7),
+            windowDimming = Color(0xFF120822).copy(alpha = 0.38f),
+            sliderKeyPoint = Color(0x4D6A5A9E),
+            sliderKeyPointForeground = Color(0xFF6D4DF5),
+            sliderBackground = Color(0x1A6D4DF5),
             error = errorColors.error,
             onError = errorColors.onError,
             errorContainer = errorColors.errorContainer,

@@ -42,6 +42,14 @@ private data class UpdateLogRelease(
 /** Append-only history: never delete or shorten an existing release entry. */
 private val UPDATE_LOG_RELEASES = listOf(
     UpdateLogRelease(
+        version = "0.1.4",
+        fixes = listOf(
+            R.string.update_log_fix_lavender_palette,
+            R.string.update_log_fix_about_list_font,
+        ),
+        features = emptyList(),
+    ),
+    UpdateLogRelease(
         version = "0.0.17",
         fixes = listOf(
             R.string.update_log_fix_single_roleplay,

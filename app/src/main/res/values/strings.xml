@@ -507,6 +507,8 @@
   <string name="update_log_add_dynamic_about_background">About XBing now has an animated color background; the logo fades and shrinks while scrolling, and the page supports scroll bounce.</string>
   <string name="update_log_add_blue_fish_character">Roleplay now includes a built-in default character, “Big Blue Fish” (Blue Fat Fish).</string>
   <string name="update_log_add_restore_default_characters">Restoring default characters now fills in missing built-in characters without overwriting existing ones.</string>
+  <string name="update_log_fix_lavender_palette">Switched the overall palette to a blue-purple lavender look that matches the new icon.</string>
+  <string name="update_log_fix_about_list_font">Enlarged the title and summary text on the About page list for easier reading.</string>
   <string name="update_log_add_3d_brand_icon">New 3D XBing icon with a deep-blue to purple gradient, 3D XB lettering, and soft glow; the About, settings, and chat brand marks, launcher icon, and notification icon now share it.</string>
   <string name="update_log_add_beginner_home">The home screen now has a simpler greeting and clear examples, so new users can see what to type.</string>
   <string name="update_log_fix_single_roleplay">Roleplay now keeps only one character, Big Blue Fish, and removes the create, import, duplicate, and delete entries. Other characters stay on the device but are hidden.</string>

@@ -513,6 +513,8 @@
   <string name="update_log_add_dynamic_about_background">关于页加入动态渐变背景，滚动时图标和名称会淡出缩小，并支持回弹滑动。</string>
   <string name="update_log_add_blue_fish_character">角色扮演新增内置默认角色“蓝色大肥鱼”。</string>
   <string name="update_log_add_restore_default_characters">恢复默认角色现在会补齐缺失的内置角色，不覆盖已有角色。</string>
+  <string name="update_log_fix_lavender_palette">全局配色跟随新图标改为蓝紫、薰衣草色系，整体更梦幻。</string>
+  <string name="update_log_fix_about_list_font">关于页列表的标题和说明字号调大，读起来更轻松。</string>
   <string name="update_log_add_3d_brand_icon">换用全新 3D XBing 图标：深蓝到紫色的渐变底色、立体 XB 字标和柔光；关于页、设置页、对话页的品牌头像、桌面图标和通知图标统一换新。</string>
   <string name="update_log_add_beginner_home">首页改成更直白的问候和示例，新手也能看懂可以输入什么。</string>
   <string name="update_log_fix_single_roleplay">角色扮演只保留“蓝色大肥鱼”一个角色，移除新建、导入、复制和删除入口；已有其他角色保留在本地但不再显示。</string>

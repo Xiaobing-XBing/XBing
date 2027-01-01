@@ -501,6 +501,8 @@
   <string name="update_log_add_dynamic_about_background">關於頁加入動態漸變背景，捲動時圖示和名稱會淡出縮小，並支援回彈滑動。</string>
   <string name="update_log_add_blue_fish_character">角色扮演新增內建預設角色「藍色大肥魚」。</string>
   <string name="update_log_add_restore_default_characters">恢復預設角色現在會補齊缺少的內建角色，不覆蓋已有角色。</string>
+  <string name="update_log_fix_lavender_palette">全域配色跟隨新圖示改為藍紫、薰衣草色系，整體更夢幻。</string>
+  <string name="update_log_fix_about_list_font">關於頁列表的標題和說明字號調大，讀起來更輕鬆。</string>
   <string name="update_log_add_3d_brand_icon">換用全新 3D XBing 圖示：深藍到紫色的漸層底色、立體 XB 字標和柔光；關於頁、設定頁、對話頁的品牌頭像、桌面圖示和通知圖示統一換新。</string>
   <string name="update_log_add_beginner_home">首頁換成更直白的問候和範例，新手也能看懂可以輸入什麼。</string>
   <string name="update_log_fix_single_roleplay">角色扮演只保留「藍色大肥魚」一個角色，移除新增、匯入、複製和刪除入口；已有其他角色保留在本機但不再顯示。</string>
