@@ -157,7 +157,7 @@ private fun cancelAppUpdateInstall() {
 internal fun AppUpdateInstallPermissionDialog() {
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
-    DisposableEffect(owner) {
+    DisposableEffect(owner, context) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 onAppUpdateInstallResume(context)
