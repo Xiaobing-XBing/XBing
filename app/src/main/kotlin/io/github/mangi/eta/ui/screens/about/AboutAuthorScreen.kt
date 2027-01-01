@@ -482,8 +482,8 @@ private fun AboutLinkRow(
             Text(
                 text = summary,
                 style = MiuixTheme.textStyles.footnote1.copy(
-                    fontSize = 14.sp,
-                    lineHeight = 20.sp,
+                    fontSize = 15.sp,
+                    lineHeight = 21.sp,
                 ),
                 color = colors.onSurfaceVariantSummary,
             )
