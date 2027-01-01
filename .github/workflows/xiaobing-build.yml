@@ -123,6 +123,11 @@ jobs:
             echo "::error::更新清单的签名证书与 APK 签名证书不一致。"
             exit 1
           fi
+          expected_cert_sha="6a30eda2a9d2bf19fa3a4efa1d834a79c809323efb34a4fa44192738b5cec8cc"
+          if [[ "$apk_cert_sha" != "$expected_cert_sha" ]]; then
+            echo "::error::APK 签名证书不是 XBing 官方发布证书，请检查 Release 签名配置。"
+            exit 1
+          fi
 
           (
             cd "$out_dir"

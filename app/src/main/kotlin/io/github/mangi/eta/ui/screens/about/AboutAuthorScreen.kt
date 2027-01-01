@@ -110,7 +110,6 @@ internal fun AboutAuthorScreen(
                             checking = true
                             scope.launch {
                                 AppUpdateChecker.checkForUpdate(
-                                    context.applicationContext,
                                     BuildConfig.VERSION_CODE,
                                 )
                                     .onSuccess { info ->
@@ -130,8 +129,8 @@ internal fun AboutAuthorScreen(
                                         checking = false
                                         Toast.makeText(
                                             context,
-                                            context.getString(R.string.update_check_failed),
-                                            Toast.LENGTH_SHORT,
+                                            updateCheckErrorMessage(context, it),
+                                            Toast.LENGTH_LONG,
                                         ).show()
                                     }
                             }
@@ -144,6 +143,13 @@ internal fun AboutAuthorScreen(
                     title = stringResource(R.string.about_update_log_title),
                     summary = stringResource(R.string.about_update_log_summary),
                     onClick = onOpenUpdateLog,
+                )
+                AboutArrowRow(
+                    symbol = MiuixIcons.Symbol.Info,
+                    tint = VersionAccent,
+                    title = stringResource(R.string.about_github_releases_title),
+                    summary = stringResource(R.string.about_github_releases_summary),
+                    onClick = { openLink(context, AppUpdateChecker.RELEASES_URL) },
                 )
             }
         }
@@ -392,6 +398,25 @@ internal fun openLink(context: Context, url: String) {
         showOpenFailed(context)
     } catch (_: SecurityException) {
         showOpenFailed(context)
+    }
+}
+
+private fun updateCheckErrorMessage(context: Context, error: Throwable): String {
+    val base = when ((error as? UpdateCheckException)?.failure) {
+        UpdateCheckFailure.NETWORK -> R.string.update_check_failed_network
+        UpdateCheckFailure.RELEASE -> R.string.update_check_failed_release
+        UpdateCheckFailure.MANIFEST -> R.string.update_check_failed_manifest
+        UpdateCheckFailure.SIGNATURE -> R.string.update_check_failed_signature
+        UpdateCheckFailure.UNKNOWN, null -> R.string.update_check_failed
+    }
+    val detail = error.message
+        ?.trim()
+        ?.takeIf { it.isNotEmpty() }
+        ?.take(140)
+    return if (detail == null) {
+        context.getString(base)
+    } else {
+        "${context.getString(base)}（$detail）"
     }
 }
 

@@ -147,14 +147,6 @@ internal class AppUpdateDownloadService : Service() {
         if (expected.versionCode <= BuildConfig.VERSION_CODE) {
             throw UpdateVerificationException("update_not_newer")
         }
-        val installedCertificate = try {
-            AppUpdateSigning.installedCertificate(this)
-        } catch (failure: Exception) {
-            throw UpdateVerificationException("installed_signer_unavailable")
-        }
-        if (UpdateManifestVerifier.sha256Hex(installedCertificate.encoded) != expected.signerSha256) {
-            throw UpdateVerificationException("installed_signer_mismatch")
-        }
 
         val directory = updateDirectory()
         if (!directory.isDirectory && !directory.mkdirs()) {
@@ -244,18 +236,18 @@ internal class AppUpdateDownloadService : Service() {
     private fun verifyDownloadedApk(file: File, expected: ExpectedUpdate): Boolean {
         val packageInfo = packageManager.getPackageArchiveInfo(
             file.absolutePath,
-            PackageManager.PackageInfoFlags.of(PackageManager.GET_SIGNING_CERTIFICATES.toLong()),
+            AppUpdateSigning.signingInfoFlags(),
         ) ?: return false
         if (packageInfo.packageName != BuildConfig.APPLICATION_ID) return false
         if (packageInfo.versionName != expected.versionName) return false
         if (packageInfo.longVersionCode != expected.versionCode.toLong()) return false
         val apkCertificate = AppUpdateSigning.certificateOf(packageInfo)
-        val installedCertificate = AppUpdateSigning.installedCertificate(this)
+        val releaseCertificate = AppUpdateSigning.releaseCertificate()
         val apkFingerprint = UpdateManifestVerifier.sha256Hex(apkCertificate.encoded)
-        val installedFingerprint = UpdateManifestVerifier.sha256Hex(installedCertificate.encoded)
-        return apkFingerprint == expected.signerSha256 &&
-            installedFingerprint == expected.signerSha256 &&
-            apkCertificate.encoded.contentEquals(installedCertificate.encoded)
+        val officialFingerprint = AppUpdateSigning.OFFICIAL_SIGNER_SHA256
+        return expected.signerSha256 == officialFingerprint &&
+            apkFingerprint == officialFingerprint &&
+            apkCertificate.encoded.contentEquals(releaseCertificate.encoded)
     }
 
     private fun sha256(file: File): String {

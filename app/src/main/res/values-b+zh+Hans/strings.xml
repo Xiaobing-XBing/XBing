@@ -469,6 +469,13 @@
   <string name="about_check_update_summary">启动时自动检查，也可以在这里手动检查</string>
   <string name="about_check_update_checking">正在检查版本…</string>
   <string name="update_check_failed">检查更新失败，请稍后再试</string>
+  <string name="update_check_failed_network">检查更新失败：网络或服务器连接异常</string>
+  <string name="update_check_failed_release">检查更新失败：发布信息不完整</string>
+  <string name="update_check_failed_manifest">检查更新失败：更新清单格式或版本不一致</string>
+  <string name="update_check_failed_signature">检查更新失败：更新签名校验未通过</string>
+  <string name="signature_warning_title">安装包签名异常</string>
+  <string name="signature_warning_message">当前安装的 XBing 不是由官方发布密钥签名的版本，可能已被他人修改或重新打包。请从官方发布页重新下载安装。</string>
+  <string name="signature_warning_open_release">打开发布页</string>
   <string name="update_up_to_date">已是最新版本</string>
   <string name="update_dialog_title">发现新版本 %1$s</string>
   <string name="update_download_hint">软件内下载会保存到“小丙的文件/XBing”，安装前校验官方签名，完成后在通知栏点击安装；浏览器下载不经过应用内校验，安装时仍由系统检查签名。</string>
@@ -494,6 +501,9 @@
   <string name="update_log_version_label">当前版本</string>
   <string name="update_log_section_fixes">修复</string>
   <string name="update_log_section_features">新增</string>
+  <string name="update_log_fix_update_check">修复读取不到安装包签名时检查更新失败的问题。</string>
+  <string name="update_log_fix_update_error">检查更新失败时会显示具体原因，不再只有一句笼统提示。</string>
+  <string name="update_log_add_official_signature">更新校验固定使用官方发布签名证书；非官方签名安装包启动时会提示。</string>
   <string name="update_log_fix_switch_colors">修复开关打开和关闭时的颜色。</string>
   <string name="update_log_fix_buttons">统一按钮颜色，使其与主题一致。</string>
   <string name="update_log_fix_splash">延长启动页显示和淡出时间。</string>

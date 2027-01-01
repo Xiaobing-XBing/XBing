@@ -463,6 +463,13 @@
   <string name="about_check_update_summary">Checked automatically on launch; tap here to check manually</string>
   <string name="about_check_update_checking">Checking…</string>
   <string name="update_check_failed">Could not check for updates. Try again later.</string>
+  <string name="update_check_failed_network">Update check failed: network or server connection error</string>
+  <string name="update_check_failed_release">Update check failed: release information is incomplete</string>
+  <string name="update_check_failed_manifest">Update check failed: update manifest format or version mismatch</string>
+  <string name="update_check_failed_signature">Update check failed: update signature verification failed</string>
+  <string name="signature_warning_title">App signature mismatch</string>
+  <string name="signature_warning_message">This installed copy of XBing was not signed with the official release key. It may have been modified or repackaged. Download and install the official release again.</string>
+  <string name="signature_warning_open_release">Open releases</string>
   <string name="update_up_to_date">You\'re using the latest version.</string>
   <string name="update_dialog_title">New version %1$s</string>
   <string name="update_download_hint">In-app downloads are saved to 小丙的文件/XBing and checked against the official signature before install. Tap the notification to install; browser downloads skip the in-app check, though Android still verifies the signature at install time.</string>
@@ -488,6 +495,9 @@
   <string name="update_log_version_label">Current version</string>
   <string name="update_log_section_fixes">Fixes</string>
   <string name="update_log_section_features">Added</string>
+  <string name="update_log_fix_update_check">Fixed update checks failing when the installed signing certificate could not be read.</string>
+  <string name="update_log_fix_update_error">Update check failures now show a specific reason instead of one generic message.</string>
+  <string name="update_log_add_official_signature">Update verification now pins the official release signing certificate; non-official packages show a warning at launch.</string>
   <string name="update_log_fix_switch_colors">Fixed the colors of switches in the on and off states.</string>
   <string name="update_log_fix_buttons">Unified button colors with the theme.</string>
   <string name="update_log_fix_splash">Extended the splash screen display and fade-out time.</string>

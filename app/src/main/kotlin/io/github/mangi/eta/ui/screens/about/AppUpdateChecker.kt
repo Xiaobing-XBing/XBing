@@ -1,14 +1,15 @@
 package io.github.mangi.eta.ui.screens.about
 
 import android.content.Context
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import org.json.JSONArray
-import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.IOException
-import java.net.HttpURLConnection
-import java.net.URL
+import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import org.json.JSONArray
+import org.json.JSONObject
 
 internal data class AppUpdateInfo(
     val versionName: String,
@@ -25,6 +26,20 @@ private data class UpdateReleaseAsset(
     val url: String,
 )
 
+internal enum class UpdateCheckFailure {
+    NETWORK,
+    RELEASE,
+    MANIFEST,
+    SIGNATURE,
+    UNKNOWN,
+}
+
+internal class UpdateCheckException(
+    val failure: UpdateCheckFailure,
+    message: String,
+    cause: Throwable? = null,
+) : IOException(message, cause)
+
 internal object AppUpdateChecker {
     private const val REPO_OWNER = "Xiaobing-XBing"
     private const val REPO_NAME = "XBing"
@@ -36,26 +51,38 @@ internal object AppUpdateChecker {
     private const val MAX_MANIFEST_BYTES = 256 * 1024
     private const val MAX_SIGNATURE_BYTES = 16 * 1024
     private val RELEASE_TAG_PATTERN = Regex("^[vV][0-9A-Za-z][0-9A-Za-z._+-]*$")
+    private val httpClient: OkHttpClient by lazy {
+        OkHttpClient.Builder()
+            .connectTimeout(30, TimeUnit.SECONDS)
+            .readTimeout(30, TimeUnit.SECONDS)
+            .callTimeout(45, TimeUnit.SECONDS)
+            .followRedirects(true)
+            .followSslRedirects(true)
+            .build()
+    }
 
     suspend fun checkForUpdate(
-        context: Context,
         currentVersionCode: Int,
     ): Result<AppUpdateInfo?> =
         withContext(Dispatchers.IO) {
             runCatching {
-                val appContext = context.applicationContext
-                val signerCertificate = AppUpdateSigning.installedCertificate(appContext)
-                val signerSha256 = UpdateManifestVerifier.sha256Hex(signerCertificate.encoded)
+                val signerCertificate = AppUpdateSigning.releaseCertificate()
+                val signerSha256 = AppUpdateSigning.OFFICIAL_SIGNER_SHA256
                 val latest = fetchLatestRelease()
                 val tag = latest.optString("tag_name").trim()
-                if (!RELEASE_TAG_PATTERN.matches(tag)) throw IOException("Invalid release tag")
+                if (!RELEASE_TAG_PATTERN.matches(tag)) {
+                    throw UpdateCheckException(UpdateCheckFailure.RELEASE, "invalid_release_tag")
+                }
                 val versionName = tag.substring(1)
                 val assets = latest.optJSONArray("assets") ?: JSONArray()
 
                 val manifestAsset = findAsset(assets, UPDATE_MANIFEST_ASSET)
-                    ?: throw IOException("Missing update manifest")
+                    ?: throw UpdateCheckException(UpdateCheckFailure.RELEASE, "missing_update_manifest")
                 val signatureAsset = findAsset(assets, UPDATE_MANIFEST_SIGNATURE_ASSET)
-                    ?: throw IOException("Missing update manifest signature")
+                    ?: throw UpdateCheckException(
+                        UpdateCheckFailure.RELEASE,
+                        "missing_update_manifest_signature",
+                    )
                 requireOfficialAssetUrl(manifestAsset.url)
                 requireOfficialAssetUrl(signatureAsset.url)
 
@@ -70,25 +97,32 @@ internal object AppUpdateChecker {
                         signerCertificate.publicKey,
                     )
                 ) {
-                    throw SecurityException("update_manifest_signature_invalid")
+                    throw UpdateCheckException(
+                        UpdateCheckFailure.SIGNATURE,
+                        "update_manifest_signature_invalid",
+                    )
                 }
                 val manifest = try {
                     UpdateManifestVerifier.parseManifest(manifestBytes)
                 } catch (failure: IllegalArgumentException) {
-                    throw IOException("Invalid update manifest", failure)
+                    throw UpdateCheckException(
+                        UpdateCheckFailure.MANIFEST,
+                        "invalid_update_manifest",
+                        failure,
+                    )
                 }
                 if (manifest.signerSha256 != signerSha256) {
-                    throw SecurityException("update_signer_mismatch")
+                    throw UpdateCheckException(UpdateCheckFailure.SIGNATURE, "update_signer_mismatch")
                 }
                 if (manifest.versionName != versionName) {
-                    throw IOException("Update manifest version mismatch")
+                    throw UpdateCheckException(UpdateCheckFailure.MANIFEST, "update_version_mismatch")
                 }
                 if (manifest.versionCode <= currentVersionCode) {
                     return@runCatching null
                 }
 
                 val apkAsset = findAsset(assets, manifest.apkFile)
-                    ?: throw IOException("Missing update APK")
+                    ?: throw UpdateCheckException(UpdateCheckFailure.RELEASE, "missing_update_apk")
                 requireOfficialAssetUrl(apkAsset.url)
                 AppUpdateInfo(
                     versionName = manifest.versionName,
@@ -103,23 +137,37 @@ internal object AppUpdateChecker {
         }
 
     private fun fetchLatestRelease(): JSONObject {
-        val connection = (URL(LATEST_RELEASE_API).openConnection() as HttpURLConnection).apply {
-            requestMethod = "GET"
-            connectTimeout = 15_000
-            readTimeout = 15_000
-            setRequestProperty("Accept", "application/vnd.github+json")
-            setRequestProperty("User-Agent", "XBing")
-            setRequestProperty("X-GitHub-Api-Version", "2022-11-28")
-        }
-        return try {
-            if (connection.responseCode != HttpURLConnection.HTTP_OK) {
-                throw IOException("GitHub API HTTP ${connection.responseCode}")
+        val request = Request.Builder()
+            .url(LATEST_RELEASE_API)
+            .header("Accept", "application/vnd.github+json")
+            .header("User-Agent", "XBing")
+            .header("X-GitHub-Api-Version", "2022-11-28")
+            .build()
+        return execute(request).use { response ->
+            if (!response.isSuccessful) {
+                throw UpdateCheckException(
+                    UpdateCheckFailure.NETWORK,
+                    "GitHub API HTTP ${response.code}",
+                )
             }
-            val body = connection.inputStream.bufferedReader().use { it.readText() }
-            JSONObject(body)
-        } finally {
-            connection.disconnect()
+            val body = response.body?.string()
+                ?: throw UpdateCheckException(UpdateCheckFailure.RELEASE, "empty_release_response")
+            try {
+                JSONObject(body)
+            } catch (failure: Exception) {
+                throw UpdateCheckException(UpdateCheckFailure.RELEASE, "invalid_release_json", failure)
+            }
         }
+    }
+
+    private fun execute(request: Request): okhttp3.Response = try {
+        httpClient.newCall(request).execute()
+    } catch (failure: IOException) {
+        throw UpdateCheckException(
+            UpdateCheckFailure.NETWORK,
+            failure.message ?: "network_error",
+            failure,
+        )
     }
 
     private fun findAsset(assets: JSONArray, name: String): UpdateReleaseAsset? {
@@ -134,40 +182,43 @@ internal object AppUpdateChecker {
 
     private fun requireOfficialAssetUrl(url: String) {
         if (!url.startsWith(RELEASE_ASSET_PREFIX)) {
-            throw IOException("Unexpected update asset URL")
+            throw UpdateCheckException(UpdateCheckFailure.RELEASE, "unexpected_asset_url")
         }
     }
 
     private fun fetchAsset(url: String, maxBytes: Int): ByteArray {
-        val connection = (URL(url).openConnection() as HttpURLConnection).apply {
-            requestMethod = "GET"
-            connectTimeout = 15_000
-            readTimeout = 20_000
-            setRequestProperty("Accept", "application/octet-stream")
-            setRequestProperty("User-Agent", "XBing")
-        }
-        return try {
-            if (connection.responseCode != HttpURLConnection.HTTP_OK) {
-                throw IOException("GitHub asset HTTP ${connection.responseCode}")
+        val request = Request.Builder()
+            .url(url)
+            .header("Accept", "application/octet-stream")
+            .header("User-Agent", "XBing")
+            .build()
+        return execute(request).use { response ->
+            if (!response.isSuccessful) {
+                throw UpdateCheckException(
+                    UpdateCheckFailure.NETWORK,
+                    "GitHub asset HTTP ${response.code}",
+                )
             }
-            if (connection.contentLengthLong > maxBytes) {
-                throw IOException("GitHub asset too large")
+            val body = response.body
+                ?: throw UpdateCheckException(UpdateCheckFailure.RELEASE, "empty_asset_body")
+            if (body.contentLength() > maxBytes) {
+                throw UpdateCheckException(UpdateCheckFailure.RELEASE, "update_asset_too_large")
             }
-            connection.inputStream.use { input ->
-                val output = ByteArrayOutputStream()
+            val output = ByteArrayOutputStream()
+            body.byteStream().use { input ->
                 val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
                 var total = 0
                 while (true) {
                     val read = input.read(buffer)
                     if (read < 0) break
                     total += read
-                    if (total > maxBytes) throw IOException("GitHub asset too large")
+                    if (total > maxBytes) {
+                        throw UpdateCheckException(UpdateCheckFailure.RELEASE, "update_asset_too_large")
+                    }
                     output.write(buffer, 0, read)
                 }
-                output.toByteArray()
             }
-        } finally {
-            connection.disconnect()
+            output.toByteArray()
         }
     }
 }
