@@ -40,7 +40,7 @@ import okhttp3.Request
  * 应用内更新下载。
  *
  * DownloadManager 在 Android 10+ 不能写入“小丙的文件/XBing”这类自定义公共目录，
- * 因此用前台 dataSync 服务直接把 APK 写入指定目录，并在完成后给出安装通知。
+ * 因此用前台 dataSync 服务直接把 APK 写入指定目录，完成后自动拉起安装界面并保留通知入口。
  *
  * 安装前必须同时通过清单哈希、官方签名证书、包名和版本校验；任何一项失败都不会暴露安装入口。
  */
@@ -92,7 +92,18 @@ internal class AppUpdateDownloadService : Service() {
         job = scope.launch {
             try {
                 val file = download(url, expected, safeVersion(version))
+                val checksum = File(
+                    updateDirectory(),
+                    "SHA256SUMS-${safeVersion(version)}.txt",
+                )
+                AppUpdateFiles.recordPendingInstall(
+                    applicationContext,
+                    file,
+                    checksum,
+                    expected.versionCode,
+                )
                 val installPending = installPendingIntent(file)
+                autoOpenInstaller(file)
                 stopForeground(STOP_FOREGROUND_REMOVE)
                 completeNotification(version, installPending)
                 stopSelf(startId)
@@ -341,19 +352,35 @@ internal class AppUpdateDownloadService : Service() {
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 
-    private fun installPendingIntent(file: File): PendingIntent? = runCatching {
+    private fun installPendingIntent(file: File): PendingIntent? {
+        val intent = installIntent(file) ?: return null
+        return runCatching {
+            PendingIntent.getActivity(
+                this,
+                INSTALL_REQUEST_CODE,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+        }.getOrNull()
+    }
+
+    private fun installIntent(file: File): Intent? = runCatching {
         val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
-        val intent = Intent(Intent.ACTION_VIEW).apply {
+        Intent(Intent.ACTION_VIEW).apply {
             setDataAndType(uri, "application/vnd.android.package-archive")
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
         }
-        PendingIntent.getActivity(
-            this,
-            INSTALL_REQUEST_CODE,
-            intent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
     }.getOrNull()
+
+    /**
+     * 下载和校验完成后直接拉起系统安装界面。Android 仍会请用户确认一次安装；
+     * 如果后台启动 Activity 被系统限制，完成通知里的“安装”入口仍然可用。
+     */
+    private fun autoOpenInstaller(file: File) {
+        if (!packageManager.canRequestPackageInstalls()) return
+        val intent = installIntent(file) ?: return
+        runCatching { startActivity(intent) }
+    }
 
     private fun createChannel() {
         val manager = getSystemService(NotificationManager::class.java) ?: return
@@ -406,7 +433,11 @@ internal class AppUpdateDownloadService : Service() {
         }
 
         internal fun updateDirectory(): File =
-            File(Environment.getExternalStorageDirectory(), "小丙的文件/XBing")
+            AppUpdateFiles.updateDirectory()
+
+        fun cancelNotification(context: Context) {
+            context.getSystemService(NotificationManager::class.java)?.cancel(NOTIFICATION_ID)
+        }
 
         private fun safeVersion(version: String): String =
             version.trim()

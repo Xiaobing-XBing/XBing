@@ -478,10 +478,10 @@
   <string name="signature_warning_open_release">打开发布页</string>
   <string name="update_up_to_date">已是最新版本</string>
   <string name="update_dialog_title">发现新版本 %1$s</string>
-  <string name="update_download_hint">软件内下载会保存到“小丙的文件/XBing”，安装前校验官方签名，完成后在通知栏点击安装；浏览器下载不经过应用内校验，安装时仍由系统检查签名。</string>
+  <string name="update_download_hint">软件内下载会保存到“小丙的文件/XBing”，安装前校验官方签名；下载完成后会自动打开系统安装界面，如果系统限制后台弹出，可在通知栏点击安装。浏览器下载不经过应用内校验，安装时仍由系统检查签名。</string>
   <string name="update_download_in_app">软件内下载</string>
   <string name="update_download_browser">浏览器下载</string>
-  <string name="update_download_started">已开始下载，完成后请在通知栏点击安装</string>
+  <string name="update_download_started">已开始下载，完成后会自动打开安装界面；若未弹出，请在通知栏点击安装</string>
   <string name="update_download_failed">无法开始下载，请改用浏览器下载</string>
   <string name="update_download_channel_name">更新下载</string>
   <string name="update_download_complete_title">XBing %1$s 已下载</string>
@@ -492,6 +492,12 @@
   <string name="update_download_all_files_required">请允许 XBing 访问所有文件，才能保存到“小丙的文件/XBing”。</string>
   <string name="update_download_verify_failed">更新包未通过官方校验，已删除文件，未安装任何内容</string>
   <string name="update_download_description">正在下载 XBing 更新</string>
+  <string name="update_permission_all_files_title">允许访问所有文件</string>
+  <string name="update_permission_all_files_message">XBing 需要把更新包保存到“小丙的文件/XBing”。授权后会回到软件并自动继续下载。</string>
+  <string name="update_permission_install_title">允许安装应用</string>
+  <string name="update_permission_install_message">为了下载完成后自动打开安装界面，需要允许 XBing 安装未知应用。安装时系统仍会请你确认一次。</string>
+  <string name="update_permission_grant">去授权</string>
+  <string name="update_permission_settings_failed">无法打开系统设置，请在系统设置中手动授予权限后再试</string>
   <string name="about_license_title">开源许可</string>
   <string name="about_license_summary">GPL-3.0</string>
   <string name="about_license_note">XBing 基于 Eta 修改，按 GPL-3.0 分发。原始代码的版权归 Eta 作者及贡献者；小丙负责这个版本的修改和维护。</string>
@@ -507,6 +513,9 @@
   <string name="update_log_add_dynamic_about_background">关于页加入动态渐变背景，滚动时图标和名称会淡出缩小，并支持回弹滑动。</string>
   <string name="update_log_add_blue_fish_character">角色扮演新增内置默认角色“蓝色大肥鱼”。</string>
   <string name="update_log_add_restore_default_characters">恢复默认角色现在会补齐缺失的内置角色，不覆盖已有角色。</string>
+  <string name="update_log_fix_update_permission_gate">软件内下载会先检查文件访问和安装未知应用权限，缺少时引导授权；授权后自动回到软件继续下载。</string>
+  <string name="update_log_fix_update_auto_install">下载完成并通过校验后自动打开系统安装界面；系统不允许后台弹出时会保留通知栏安装入口。</string>
+  <string name="update_log_fix_update_cleanup">安装完成后自动删除下载的安装包、校验文件和临时下载文件。</string>
   <string name="update_log_fix_update_check">修复读取不到安装包签名时检查更新失败的问题。</string>
   <string name="update_log_fix_update_error">检查更新失败时会显示具体原因，不再只有一句笼统提示。</string>
   <string name="update_log_add_official_signature">更新校验固定使用官方发布签名证书；非官方签名安装包启动时会提示。</string>

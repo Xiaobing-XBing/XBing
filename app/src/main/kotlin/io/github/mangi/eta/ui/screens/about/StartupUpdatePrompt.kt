@@ -1,7 +1,6 @@
 package io.github.mangi.eta.ui.screens.about
 
 import android.util.Log
-import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,7 +17,9 @@ import io.github.mangi.eta.BuildConfig
 import io.github.mangi.eta.R
 import io.github.mangi.eta.ui.components.DialogActions
 import io.github.mangi.eta.ui.components.currentGlassOverlayBackdrop
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.glass.GlassDialog
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -29,6 +30,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
  */
 private object StartupUpdateState {
     var checked = false
+    var cleanupStarted = false
     var info by mutableStateOf<AppUpdateInfo?>(null)
     var showDialog by mutableStateOf(false)
     var showSignatureWarning by mutableStateOf(false)
@@ -37,6 +39,14 @@ private object StartupUpdateState {
 @Composable
 internal fun StartupUpdatePrompt() {
     val context = LocalContext.current
+    LaunchedEffect(Unit) {
+        if (!StartupUpdateState.cleanupStarted) {
+            StartupUpdateState.cleanupStarted = true
+            withContext(Dispatchers.IO) {
+                AppUpdateFiles.cleanupStale(context.applicationContext)
+            }
+        }
+    }
     LaunchedEffect(Unit) {
         if (StartupUpdateState.checked) return@LaunchedEffect
         // Let the splash and first home frame settle before asking for attention.
@@ -91,21 +101,16 @@ internal fun StartupUpdatePrompt() {
         }
     }
 
+    AppUpdateInstallPermissionDialog()
+
     val info = StartupUpdateState.info ?: return
     AppUpdateDialog(
         show = StartupUpdateState.showDialog,
         info = info,
         onDismiss = { StartupUpdateState.showDialog = false },
         onDownloadInApp = {
-            val started = AppUpdateDownloader.enqueue(context, info)
             StartupUpdateState.showDialog = false
-            Toast.makeText(
-                context,
-                context.getString(
-                    if (started) R.string.update_download_started else R.string.update_download_failed,
-                ),
-                Toast.LENGTH_SHORT,
-            ).show()
+            beginAppUpdateInstall(context, info)
         },
         onOpenBrowser = {
             val url = info.apkBrowserUrl?.takeIf { it.isNotBlank() } ?: info.releaseUrl

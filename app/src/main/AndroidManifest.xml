@@ -228,6 +228,14 @@
             android:name=".agent.mcp.server.McpServerActionReceiver"
             android:exported="false" />
 
+        <receiver
+            android:name=".ui.screens.about.AppUpdateCleanupReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
         <provider
             android:name=".agent.imagegen.XbingFileProvider"
             android:authorities="${applicationId}.fileprovider"

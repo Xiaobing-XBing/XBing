@@ -45,7 +45,7 @@ android {
         targetSdk = 37
         // versionCode 规则：yyyyMMdd + 两位当日序号（01 起），发版时手动递增；
         // 同名版本重发时也必须递增，才能让已安装设备收到软件内更新。
-        versionCode = 2027010106
+        versionCode = 2027010107
         versionName = "0.0.16"
 
         ndk {

@@ -472,10 +472,10 @@
   <string name="signature_warning_open_release">Open releases</string>
   <string name="update_up_to_date">You\'re using the latest version.</string>
   <string name="update_dialog_title">New version %1$s</string>
-  <string name="update_download_hint">In-app downloads are saved to 小丙的文件/XBing and checked against the official signature before install. Tap the notification to install; browser downloads skip the in-app check, though Android still verifies the signature at install time.</string>
+  <string name="update_download_hint">In-app downloads are saved to 小丙的文件/XBing and checked against the official signature before install. After download, XBing opens the system installer automatically; if Android blocks that, tap the notification to install. Browser downloads skip the in-app check, though Android still verifies the signature at install time.</string>
   <string name="update_download_in_app">Download in app</string>
   <string name="update_download_browser">Download in browser</string>
-  <string name="update_download_started">Download started. Tap the notification when it finishes to install.</string>
+  <string name="update_download_started">Download started. The installer will open automatically when it finishes; if it doesn\'t, tap the notification.</string>
   <string name="update_download_failed">Could not start the download. Try the browser download.</string>
   <string name="update_download_channel_name">Update downloads</string>
   <string name="update_download_complete_title">XBing %1$s downloaded</string>
@@ -486,6 +486,12 @@
   <string name="update_download_all_files_required">Allow XBing all-files access to save the update to 小丙的文件/XBing.</string>
   <string name="update_download_verify_failed">The update failed official verification. The file was deleted and nothing was installed.</string>
   <string name="update_download_description">Downloading the XBing update</string>
+  <string name="update_permission_all_files_title">Allow access to all files</string>
+  <string name="update_permission_all_files_message">XBing needs all-files access to save the update to 小丙的文件/XBing. After you allow it, XBing returns and continues the download automatically.</string>
+  <string name="update_permission_install_title">Allow app installation</string>
+  <string name="update_permission_install_message">So the installer can open automatically after downloading, allow XBing to install unknown apps. Android will still ask you to confirm the installation once.</string>
+  <string name="update_permission_grant">Open settings</string>
+  <string name="update_permission_settings_failed">Could not open system settings. Grant the permission manually and try again.</string>
   <string name="about_license_title">Open-source license</string>
   <string name="about_license_summary">GPL-3.0</string>
   <string name="about_license_note">XBing is a modified version of Eta, distributed under GPL-3.0. Copyright in the original code remains with the Eta authors and contributors. Xiaobing (小丙) modifies and maintains this version.</string>
@@ -501,6 +507,9 @@
   <string name="update_log_add_dynamic_about_background">About XBing now has an animated color background; the logo fades and shrinks while scrolling, and the page supports scroll bounce.</string>
   <string name="update_log_add_blue_fish_character">Roleplay now includes a built-in default character, “Big Blue Fish” (Blue Fat Fish).</string>
   <string name="update_log_add_restore_default_characters">Restoring default characters now fills in missing built-in characters without overwriting existing ones.</string>
+  <string name="update_log_fix_update_permission_gate">In-app downloads now check file access and install-unknown-apps permission first, guide you to grant them, and start downloading automatically after you return.</string>
+  <string name="update_log_fix_update_auto_install">After a verified download, XBing opens the system installer automatically; if Android blocks background launches, the notification remains available.</string>
+  <string name="update_log_fix_update_cleanup">After installation, the downloaded APK, checksum file, and temporary download files are removed automatically.</string>
   <string name="update_log_fix_update_check">Fixed update checks failing when the installed signing certificate could not be read.</string>
   <string name="update_log_fix_update_error">Update check failures now show a specific reason instead of one generic message.</string>
   <string name="update_log_add_official_signature">Update verification now pins the official release signing certificate; non-official packages show a warning at launch.</string>

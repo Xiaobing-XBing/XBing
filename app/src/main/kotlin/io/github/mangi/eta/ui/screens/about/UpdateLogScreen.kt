@@ -43,7 +43,11 @@ private data class UpdateLogRelease(
 private val UPDATE_LOG_RELEASES = listOf(
     UpdateLogRelease(
         version = "0.0.16",
-        fixes = emptyList(),
+        fixes = listOf(
+            R.string.update_log_fix_update_permission_gate,
+            R.string.update_log_fix_update_auto_install,
+            R.string.update_log_fix_update_cleanup,
+        ),
         features = listOf(
             R.string.update_log_add_dynamic_about_background,
             R.string.update_log_add_blue_fish_character,

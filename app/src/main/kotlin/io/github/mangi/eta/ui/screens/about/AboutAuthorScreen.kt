@@ -231,15 +231,8 @@ internal fun AboutAuthorScreen(
         onDismiss = { showUpdateDialog = false },
         onDownloadInApp = {
             val info = updateInfo
-            val started = info != null && AppUpdateDownloader.enqueue(context, info)
             showUpdateDialog = false
-            Toast.makeText(
-                context,
-                context.getString(
-                    if (started) R.string.update_download_started else R.string.update_download_failed,
-                ),
-                Toast.LENGTH_SHORT,
-            ).show()
+            if (info != null) beginAppUpdateInstall(context, info)
         },
         onOpenBrowser = {
             val info = updateInfo
