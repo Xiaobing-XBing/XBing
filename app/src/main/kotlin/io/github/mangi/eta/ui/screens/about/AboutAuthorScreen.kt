@@ -189,7 +189,7 @@ internal fun AboutAuthorScreen(
         },
         onOpenBrowser = {
             val info = updateInfo
-            val url = info?.apkUrl?.takeIf { it.isNotBlank() } ?: info?.releaseUrl
+            val url = info?.apkBrowserUrl?.takeIf { it.isNotBlank() } ?: info?.releaseUrl
             if (url != null) openLink(context, url)
             showUpdateDialog = false
         },

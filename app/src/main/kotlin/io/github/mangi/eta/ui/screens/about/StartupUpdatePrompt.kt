@@ -108,7 +108,7 @@ internal fun StartupUpdatePrompt() {
             ).show()
         },
         onOpenBrowser = {
-            val url = info.apkUrl.takeIf { it.isNotBlank() } ?: info.releaseUrl
+            val url = info.apkBrowserUrl?.takeIf { it.isNotBlank() } ?: info.releaseUrl
             if (url.isNotBlank()) openLink(context, url)
             StartupUpdateState.showDialog = false
         },

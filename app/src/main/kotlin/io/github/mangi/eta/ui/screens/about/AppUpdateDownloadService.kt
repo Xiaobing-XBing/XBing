@@ -67,7 +67,7 @@ internal class AppUpdateDownloadService : Service() {
             intent?.getStringExtra(EXTRA_SIGNER_SHA256).orEmpty(),
         )
         if (url.isBlank() ||
-            !url.startsWith(AppUpdateChecker.RELEASE_ASSET_PREFIX) ||
+            !AppUpdateChecker.isOfficialUpdateAssetUrl(url) ||
             version.isBlank() ||
             versionCode <= 0 ||
             apkSha256 == null ||

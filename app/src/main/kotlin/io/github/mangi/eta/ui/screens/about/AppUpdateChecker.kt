@@ -16,14 +16,14 @@ internal data class AppUpdateInfo(
     val versionCode: Int,
     val releaseNotes: String,
     val apkUrl: String,
+    val apkBrowserUrl: String?,
     val releaseUrl: String,
     val apkSha256: String,
     val signerSha256: String,
 )
 
 private data class UpdateReleaseAsset(
-    val name: String,
-    val url: String,
+    val urls: List<String>,
 )
 
 internal enum class UpdateCheckFailure {
@@ -48,6 +48,9 @@ internal object AppUpdateChecker {
     internal const val RELEASE_ASSET_PREFIX = "$REPO_URL/releases/download/"
     private const val LATEST_RELEASE_API =
         "https://api.github.com/repos/$REPO_OWNER/$REPO_NAME/releases/latest"
+    private val RELEASE_ASSET_API_URL_PATTERN = Regex(
+        "^https://api\\.github\\.com/repos/$REPO_OWNER/$REPO_NAME/releases/assets/[0-9]+$",
+    )
     private const val MAX_MANIFEST_BYTES = 256 * 1024
     private const val MAX_SIGNATURE_BYTES = 16 * 1024
     private val RELEASE_TAG_PATTERN = Regex("^[vV][0-9A-Za-z][0-9A-Za-z._+-]*$")
@@ -60,6 +63,9 @@ internal object AppUpdateChecker {
             .followSslRedirects(true)
             .build()
     }
+
+    internal fun isOfficialUpdateAssetUrl(url: String): Boolean =
+        url.startsWith(RELEASE_ASSET_PREFIX) || RELEASE_ASSET_API_URL_PATTERN.matches(url)
 
     suspend fun checkForUpdate(
         currentVersionCode: Int,
@@ -83,12 +89,10 @@ internal object AppUpdateChecker {
                         UpdateCheckFailure.RELEASE,
                         "missing_update_manifest_signature",
                     )
-                requireOfficialAssetUrl(manifestAsset.url)
-                requireOfficialAssetUrl(signatureAsset.url)
 
-                val manifestBytes = fetchAsset(manifestAsset.url, MAX_MANIFEST_BYTES)
+                val manifestBytes = fetchAsset(manifestAsset, MAX_MANIFEST_BYTES)
                 val signatureBase64 = String(
-                    fetchAsset(signatureAsset.url, MAX_SIGNATURE_BYTES),
+                    fetchAsset(signatureAsset, MAX_SIGNATURE_BYTES),
                     Charsets.UTF_8,
                 )
                 if (!UpdateManifestVerifier.verifySignature(
@@ -123,12 +127,14 @@ internal object AppUpdateChecker {
 
                 val apkAsset = findAsset(assets, manifest.apkFile)
                     ?: throw UpdateCheckException(UpdateCheckFailure.RELEASE, "missing_update_apk")
-                requireOfficialAssetUrl(apkAsset.url)
+                val preferredApkUrl = apkAsset.urls.firstOrNull()
+                    ?: throw UpdateCheckException(UpdateCheckFailure.RELEASE, "missing_update_apk")
                 AppUpdateInfo(
                     versionName = manifest.versionName,
                     versionCode = manifest.versionCode,
                     releaseNotes = manifest.releaseNotes,
-                    apkUrl = apkAsset.url,
+                    apkUrl = preferredApkUrl,
+                    apkBrowserUrl = apkAsset.urls.firstOrNull { it.startsWith(RELEASE_ASSET_PREFIX) },
                     releaseUrl = "$RELEASES_URL/tag/$tag",
                     apkSha256 = manifest.apkSha256,
                     signerSha256 = manifest.signerSha256,
@@ -174,19 +180,32 @@ internal object AppUpdateChecker {
         for (index in 0 until assets.length()) {
             val asset = assets.optJSONObject(index) ?: continue
             if (asset.optString("name") != name) continue
-            val url = asset.optString("browser_download_url")
-            if (url.isNotBlank()) return UpdateReleaseAsset(name, url)
+            val urls = buildList {
+                asset.optString("url")
+                    .takeIf { it.isNotBlank() && isOfficialUpdateAssetUrl(it) }
+                    ?.let { add(it) }
+                asset.optString("browser_download_url")
+                    .takeIf { it.isNotBlank() && isOfficialUpdateAssetUrl(it) }
+                    ?.let { add(it) }
+            }.distinct()
+            if (urls.isNotEmpty()) return UpdateReleaseAsset(urls)
         }
         return null
     }
 
-    private fun requireOfficialAssetUrl(url: String) {
-        if (!url.startsWith(RELEASE_ASSET_PREFIX)) {
-            throw UpdateCheckException(UpdateCheckFailure.RELEASE, "unexpected_asset_url")
+    private fun fetchAsset(asset: UpdateReleaseAsset, maxBytes: Int): ByteArray {
+        var lastFailure: UpdateCheckException? = null
+        for (url in asset.urls) {
+            try {
+                return fetchAssetUrl(url, maxBytes)
+            } catch (failure: UpdateCheckException) {
+                lastFailure = failure
+            }
         }
+        throw lastFailure ?: UpdateCheckException(UpdateCheckFailure.NETWORK, "update_asset_unavailable")
     }
 
-    private fun fetchAsset(url: String, maxBytes: Int): ByteArray {
+    private fun fetchAssetUrl(url: String, maxBytes: Int): ByteArray {
         val request = Request.Builder()
             .url(url)
             .header("Accept", "application/octet-stream")
@@ -225,7 +244,7 @@ internal object AppUpdateChecker {
 
 internal object AppUpdateDownloader {
     fun enqueue(context: Context, info: AppUpdateInfo): Boolean =
-        if (info.apkUrl.startsWith(AppUpdateChecker.RELEASE_ASSET_PREFIX)) {
+        if (info.apkUrl.isNotBlank() && AppUpdateChecker.isOfficialUpdateAssetUrl(info.apkUrl)) {
             AppUpdateDownloadService.start(context, info)
         } else {
             false

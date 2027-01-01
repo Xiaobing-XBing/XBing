@@ -489,6 +489,7 @@
   <string name="update_log_version_label">目前版本</string>
   <string name="update_log_section_fixes">修復</string>
   <string name="update_log_section_features">新增</string>
+  <string name="update_log_fix_update_network">檢查更新和軟體內下載改為優先使用 GitHub API 的更新檔案位址，打不開發佈頁或 GitHub 下載連結時也能檢測和下載。</string>
   <string name="update_log_add_about_pastel">「關於 XBing」頁改用柔和漸變背景，頂部置中顯示圖示、名稱和版本，下方改為簡潔的連結卡片。</string>
   <string name="update_log_fix_update_check">修復讀取不到安裝包簽名時檢查更新失敗的問題。</string>
   <string name="update_log_fix_update_error">檢查更新失敗時會顯示具體原因，不再只有一句籠統提示。</string>
