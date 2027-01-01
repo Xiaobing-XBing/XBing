@@ -444,7 +444,7 @@
   <string name="about_author_homepage_title">快手 · 小丙</string>
   <string name="about_author_homepage_summary">點擊前往小丙的主頁</string>
   <string name="about_update_channel_title">小丙更新頻道</string>
-  <string name="about_update_channel_summary">點擊加入 QQ 頻道</string>
+  <string name="about_update_channel_summary">@XBzzZZzz666</string>
   <string name="about_update_log_title">更新內容</string>
   <string name="about_update_log_summary">查看更新記錄與歷史版本</string>
   <string name="about_github_releases_title">GitHub 更新</string>
@@ -490,6 +490,7 @@
   <string name="update_log_section_fixes">修復</string>
   <string name="update_log_section_features">新增</string>
   <string name="update_log_fix_update_network">檢查更新和軟體內下載改為優先使用 GitHub API 的更新檔案位址，打不開發佈頁或 GitHub 下載連結時也能檢測和下載。</string>
+  <string name="update_log_fix_about_channel">關於頁的更新頻道入口改為 Telegram，並在下方顯示 @XBzzZZzz666。</string>
   <string name="update_log_add_about_pastel">「關於 XBing」頁改用柔和漸變背景，頂部置中顯示圖示、名稱和版本，下方改為簡潔的連結卡片。</string>
   <string name="update_log_fix_update_check">修復讀取不到安裝包簽名時檢查更新失敗的問題。</string>
   <string name="update_log_fix_update_error">檢查更新失敗時會顯示具體原因，不再只有一句籠統提示。</string>

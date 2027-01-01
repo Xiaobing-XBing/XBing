@@ -450,7 +450,7 @@
   <string name="about_author_homepage_title">Kuaishou · Xiaobing</string>
   <string name="about_author_homepage_summary">Tap to open the Xiaobing homepage</string>
   <string name="about_update_channel_title">Xiaobing update channel</string>
-  <string name="about_update_channel_summary">Tap to join the QQ channel</string>
+  <string name="about_update_channel_summary">@XBzzZZzz666</string>
   <string name="about_update_log_title">Update details</string>
   <string name="about_update_log_summary">View the update log and version history</string>
   <string name="about_github_releases_title">GitHub releases</string>
@@ -496,6 +496,7 @@
   <string name="update_log_section_fixes">Fixes</string>
   <string name="update_log_section_features">Added</string>
   <string name="update_log_fix_update_network">Update checks and in-app downloads now prefer GitHub API asset URLs, so they can still work when the release page or github.com download links cannot be opened.</string>
+  <string name="update_log_fix_about_channel">The update channel entry on the About XBing screen now opens Telegram and shows @XBzzZZzz666 underneath.</string>
   <string name="update_log_add_about_pastel">About XBing now has a soft pastel gradient, a centered icon and version, and a clean link card.</string>
   <string name="update_log_fix_update_check">Fixed update checks failing when the installed signing certificate could not be read.</string>
   <string name="update_log_fix_update_error">Update check failures now show a specific reason instead of one generic message.</string>

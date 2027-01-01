@@ -46,7 +46,9 @@ private val UPDATE_LOG_RELEASES = listOf(
         fixes = listOf(
             R.string.update_log_fix_update_network,
         ),
-        features = emptyList(),
+        features = listOf(
+            R.string.update_log_fix_about_channel,
+        ),
     ),
     UpdateLogRelease(
         version = "0.0.14",
