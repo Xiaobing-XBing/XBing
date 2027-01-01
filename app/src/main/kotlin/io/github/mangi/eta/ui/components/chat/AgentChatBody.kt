@@ -165,7 +165,6 @@ import io.github.mangi.eta.ui.components.LocalRoleplayChat
 import io.github.mangi.eta.ui.components.captureGlassBackdrop
 import io.github.mangi.eta.ui.components.color
 import io.github.mangi.eta.ui.components.rememberGlassBackdrop
-import java.time.LocalTime
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 
@@ -1663,7 +1662,7 @@ private fun EmptyChatState(
                             }
                             Spacer(modifier = Modifier.height(if (isCompactHeight) 2.dp else 6.dp))
                             Text(
-                                text = rememberXbingGreeting(),
+                                text = stringResource(R.string.xbing_home_empty_greeting),
                                 style = MiuixTheme.textStyles.footnote1.copy(
                                     fontWeight = FontWeight.Medium,
                                     letterSpacing = 0.2.sp,
@@ -1673,7 +1672,7 @@ private fun EmptyChatState(
                             )
                             Spacer(modifier = Modifier.height(if (isCompactHeight) 2.dp else 4.dp))
                             Text(
-                                text = stringResource(R.string.xbing_home_title),
+                                text = stringResource(R.string.xbing_home_empty_title),
                                 style = MiuixTheme.textStyles.title3.copy(
                                     fontSize = if (isCompactHeight) 21.sp else 24.sp,
                                     lineHeight = if (isCompactHeight) 26.sp else 30.sp,
@@ -1685,7 +1684,7 @@ private fun EmptyChatState(
                             )
                             Spacer(modifier = Modifier.height(if (isCompactHeight) 4.dp else 8.dp))
                             Text(
-                                text = stringResource(R.string.xbing_home_subtitle),
+                                text = stringResource(R.string.xbing_home_empty_subtitle),
                                 style = MiuixTheme.textStyles.footnote1.copy(
                                     fontSize = 12.5.sp,
                                     lineHeight = 19.sp,
@@ -1834,25 +1833,6 @@ private fun CapabilityTag(
             ),
             color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
         )
-    }
-}
-
-@Composable
-private fun rememberXbingGreeting(): String {
-    var hour by remember { mutableIntStateOf(LocalTime.now().hour) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            val now = LocalTime.now()
-            hour = now.hour
-            val waitMillis = (60 - now.second) * 1_000L - now.nano / 1_000_000L
-            delay(waitMillis.coerceAtLeast(1_000L))
-        }
-    }
-    return when (hour) {
-        in 5..10 -> stringResource(R.string.xbing_home_greeting_morning)
-        in 11..16 -> stringResource(R.string.xbing_home_greeting_day)
-        in 17..21 -> stringResource(R.string.xbing_home_greeting_evening)
-        else -> stringResource(R.string.xbing_home_greeting_night)
     }
 }
 

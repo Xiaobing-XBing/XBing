@@ -99,7 +99,7 @@ internal class CharacterLibraryStore(
             onFinally = { isLoadingLibrary = false },
         ) {
             io { CharacterRepository.ensureDefaultCharacter() }
-            characters = io { CharacterRepository.list() }
+            characters = io { visibleCharacters() }
             if (!personaLoaded) {
                 val loadedPersona = io { CharacterRepository.persona() }
                 persona = loadedPersona
@@ -223,7 +223,7 @@ internal class CharacterLibraryStore(
         }
         selected = profile
         compatibilityWarnings = emptyList()
-        characters = io { CharacterRepository.list() }
+        characters = io { visibleCharacters() }
         onImported(profile.id)
     }
 
@@ -243,7 +243,7 @@ internal class CharacterLibraryStore(
             selected = profile
             compatibilityWarnings = emptyList()
             discardEditor()
-            characters = io { CharacterRepository.list() }
+            characters = io { visibleCharacters() }
             onSaved(profile.id)
         }
     }
@@ -257,7 +257,7 @@ internal class CharacterLibraryStore(
         val warnings = io { CharacterCardCompatibility.warnings(profile.card) }
         selected = profile
         compatibilityWarnings = warnings
-        characters = io { CharacterRepository.list() }
+        characters = io { visibleCharacters() }
         onDuplicated(profile.id)
     }
 
@@ -268,7 +268,7 @@ internal class CharacterLibraryStore(
         val profile = io { CharacterRepository.get(id) } ?: error("CHARACTER_NOT_FOUND")
         val saved = io { CharacterRepository.save(profile.copy(card = profile.card.withFavorite(!profile.card.favorite))) }
         if (selected?.id == id) selected = saved
-        characters = io { CharacterRepository.list() }
+        characters = io { visibleCharacters() }
     }
 
     /** 更换头像：图片统一转为 PNG 存入角色目录，导出 PNG 角色卡时即使用新头像。 */
@@ -281,7 +281,7 @@ internal class CharacterLibraryStore(
                 ?: error("AVATAR_INPUT_UNAVAILABLE")
         }
         if (selected?.id == id) selected = saved
-        characters = io { CharacterRepository.list() }
+        characters = io { visibleCharacters() }
     }
 
     fun restoreDefaultCharacter() = runOperation(
@@ -289,7 +289,7 @@ internal class CharacterLibraryStore(
         "默认角色恢复失败，请重试",
     ) {
         io { CharacterRepository.restoreDefaultCharacters() }
-        characters = io { CharacterRepository.list() }
+        characters = io { visibleCharacters() }
     }
 
     fun delete(id: String, onDeleted: () -> Unit) = runOperation(
@@ -298,7 +298,7 @@ internal class CharacterLibraryStore(
     ) {
         io { CharacterRepository.delete(id) }
         if (selected?.id == id) selected = null
-        characters = io { CharacterRepository.list() }
+        characters = io { visibleCharacters() }
         onDeleted()
     }
 
@@ -450,6 +450,9 @@ internal class CharacterLibraryStore(
             }
         }
     }
+
+    private suspend fun visibleCharacters(): List<CharacterProfile> =
+        listOfNotNull(CharacterRepository.primaryCharacter())
 
     private suspend fun <T> io(block: suspend () -> T): T = withContext(Dispatchers.IO) { block() }
 }

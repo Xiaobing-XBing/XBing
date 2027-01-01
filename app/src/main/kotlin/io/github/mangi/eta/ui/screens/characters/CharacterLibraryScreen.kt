@@ -64,181 +64,76 @@ internal fun CharacterLibraryScreen(
     onNavigate: (AppRoute) -> Unit,
     onBack: () -> Unit,
 ) {
-    val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) store.importCard(uri) { onNavigate(AppRoute.CharacterDetail(it)) }
-    }
-    val importCard = {
-        importer.launch(arrayOf("image/png", "application/json", "text/plain", "application/octet-stream"))
-    }
-    val createCharacter = {
-        store.prepareEditor(null)
-        onNavigate(AppRoute.CharacterEditor())
-    }
-    val tiles = remember(store.characters, store.query) {
-        val showAddTile = store.query.isBlank() && store.characters.isNotEmpty()
-        val allTiles: List<CharacterProfile?> =
-            store.filteredCharacters + if (showAddTile) listOf(null) else emptyList()
-        allTiles
-    }
-
     val libraryTitle = stringResource(R.string.character_library_title)
-    val importCardDesc = stringResource(R.string.character_action_import_card)
-    val createCharacterText = stringResource(R.string.character_action_create)
-    val searchHint = stringResource(R.string.character_library_search_hint)
     val emptyTitle = stringResource(R.string.character_library_empty_title)
     val emptySummary = stringResource(R.string.character_library_empty_summary)
     val restoreDefaultText = stringResource(R.string.character_action_restore_default)
-    val noResultsTitle = stringResource(R.string.character_library_no_results_title)
-    val noResultsSummary = stringResource(R.string.character_library_no_results_summary)
     val mineSectionTitle = stringResource(R.string.character_library_section_mine)
     val personaTitle = stringResource(R.string.character_persona_title)
     val personaSummary = stringResource(R.string.character_persona_entry_summary)
 
-    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val layoutDirection = LocalLayoutDirection.current
-        val cutoutPadding = WindowInsets.displayCutout
-            .union(WindowInsets.navigationBars)
-            .only(LocalHorizontalCutoutSides.current)
-            .asPaddingValues()
-        val cutoutHorizontal = cutoutPadding.calculateStartPadding(layoutDirection) +
-            cutoutPadding.calculateEndPadding(layoutDirection)
-        val effectiveWidth = (maxWidth.coerceAtMost(MaxPageContentWidth) - cutoutHorizontal).coerceAtLeast(0.dp)
-        val columns = adaptiveGridColumnCount(
-            availableWidth = effectiveWidth,
-            minColumnWidth = CharacterGridMinColumnWidth,
-            minColumns = 2,
-            maxColumns = 4,
-        )
-        val rows = remember(tiles, columns) { tiles.chunked(columns) }
-
-        ScaffoldPage(
-            title = libraryTitle,
-            onBack = onBack,
-            actions = {
-                TopBarActionButton(
-                    icon = MiuixIcons.Symbol.Import,
-                    contentDescription = importCardDesc,
-                    enabled = !store.busy,
-                    onClick = importCard,
-                )
-                Spacer(Modifier.width(8.dp))
-                TopBarActionButton(
-                    icon = MiuixIcons.Symbol.Add,
-                    contentDescription = createCharacterText,
-                    enabled = !store.busy,
-                    onClick = createCharacter,
-                )
-            },
-        ) {
-            item(key = "search") {
-                SearchBar(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = CharacterCardPadding)
-                        .padding(top = 4.dp, bottom = 12.dp),
-                    insideMargin = DpSize(0.dp, 0.dp),
-                    expanded = false,
-                    onExpandedChange = {},
-                    inputField = {
-                        InputField(
-                            query = store.query,
-                            onQueryChange = { store.query = it },
-                            onSearch = { store.query = it },
-                            expanded = false,
-                            onExpandedChange = {},
-                            label = searchHint,
-                        )
-                    },
-                    content = {},
-                )
-            }
-            when {
-                (store.isLoadingLibrary || store.busy) && store.characters.isEmpty() -> {
-                    item(key = "loading") {
-                        Box(
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 48.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            InfiniteProgressIndicator(size = 28.dp)
-                        }
-                    }
-                }
-                store.characters.isEmpty() -> {
-                    item(key = "empty-library") {
-                        ListEmptyState(
-                            title = emptyTitle,
-                            summary = emptySummary,
-                            icon = MiuixIcons.Symbol.Contacts,
-                            action = {
-                                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                    TextButton(
-                                        text = restoreDefaultText,
-                                        onClick = { store.restoreDefaultCharacter() },
-                                        enabled = !store.busy,
-                                    )
-                                    TextButton(
-                                        text = createCharacterText,
-                                        onClick = createCharacter,
-                                        colors = ButtonDefaults.textButtonColorsPrimary(),
-                                    )
-                                }
-                            },
-                        )
-                    }
-                }
-                store.filteredCharacters.isEmpty() -> {
-                    item(key = "empty-search") {
-                        ListEmptyState(
-                            title = noResultsTitle,
-                            summary = noResultsSummary,
-                            icon = MiuixIcons.Symbol.ErrorCorrection,
-                        )
+    ScaffoldPage(
+        title = libraryTitle,
+        onBack = onBack,
+    ) {
+        when {
+            (store.isLoadingLibrary || store.busy) && store.characters.isEmpty() -> {
+                item(key = "loading") {
+                    Box(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 48.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        InfiniteProgressIndicator(size = 28.dp)
                     }
                 }
             }
-            items(rows, key = { row -> row.joinToString("|") { it?.id ?: "add" } }) { row ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = CharacterCardPadding)
-                        .padding(bottom = CharacterGridSpacing),
-                    horizontalArrangement = Arrangement.spacedBy(CharacterGridSpacing),
-                ) {
-                    row.forEach { profile ->
-                        if (profile == null) {
-                            CharacterAddTile(
+            store.characters.isEmpty() -> {
+                item(key = "empty-library") {
+                    ListEmptyState(
+                        title = emptyTitle,
+                        summary = emptySummary,
+                        icon = MiuixIcons.Symbol.Contacts,
+                        action = {
+                            TextButton(
+                                text = restoreDefaultText,
+                                onClick = { store.restoreDefaultCharacter() },
                                 enabled = !store.busy,
-                                onCreate = createCharacter,
-                                onImport = importCard,
-                                modifier = Modifier.weight(1f),
                             )
-                        } else {
-                            CharacterPortraitCard(
-                                profile = profile,
-                                onClick = { if (!store.busy) onNavigate(AppRoute.CharacterDetail(profile.id)) },
-                                onToggleFavorite = { store.toggleFavorite(profile.id) },
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
-                    }
-                    repeat(columns - row.size) {
-                        Spacer(Modifier.weight(1f))
-                    }
-                }
-            }
-            item(key = "persona") {
-                SmallTitle(mineSectionTitle)
-                Card(
-                    modifier = Modifier
-                        .padding(horizontal = 12.dp)
-                        .padding(bottom = 12.dp),
-                ) {
-                    ArrowPreference(
-                        title = personaTitle,
-                        summary = personaSummary,
-                        onClick = { onNavigate(AppRoute.CharacterPersona) },
+                        },
                     )
                 }
+            }
+            else -> {
+                items(store.characters, key = { it.id }) { profile ->
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = CharacterCardPadding)
+                            .padding(top = 12.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        CharacterPortraitCard(
+                            profile = profile,
+                            onClick = { if (!store.busy) onNavigate(AppRoute.CharacterDetail(profile.id)) },
+                            onToggleFavorite = { store.toggleFavorite(profile.id) },
+                            modifier = Modifier.width(220.dp),
+                        )
+                    }
+                }
+            }
+        }
+        item(key = "persona") {
+            SmallTitle(mineSectionTitle)
+            Card(
+                modifier = Modifier
+                    .padding(horizontal = 12.dp)
+                    .padding(bottom = 12.dp),
+            ) {
+                ArrowPreference(
+                    title = personaTitle,
+                    summary = personaSummary,
+                    onClick = { onNavigate(AppRoute.CharacterPersona) },
+                )
             }
         }
     }

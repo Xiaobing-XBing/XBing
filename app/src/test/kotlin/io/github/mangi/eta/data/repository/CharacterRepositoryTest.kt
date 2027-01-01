@@ -57,23 +57,21 @@ class CharacterRepositoryTest {
     }
 
     @Test
-    fun defaultCharacterSeedsOnlyIntoEmptyLibraryAndNeverResurrects() = runBlocking {
+    fun defaultCharacterSeedsOnlyBlueFishAndNeverResurrects() = runBlocking {
         CharacterRepository.ensureDefaultCharacter()
-        assertEquals(
-            setOf("小满", "蓝色大肥鱼"),
-            CharacterRepository.list().map { it.card.name }.toSet(),
-        )
+        assertEquals(listOf("蓝色大肥鱼"), CharacterRepository.list().map { it.card.name })
+        assertEquals("蓝色大肥鱼", CharacterRepository.primaryCharacter()?.card?.name)
         CharacterRepository.ensureDefaultCharacter()
-        assertEquals(2, CharacterRepository.list().size)
-        CharacterRepository.list().forEach { CharacterRepository.delete(it.id) }
+        assertEquals(1, CharacterRepository.list().size)
+        val fish = CharacterRepository.primaryCharacter()!!
+        CharacterRepository.delete(fish.id)
         CharacterRepository.ensureDefaultCharacter()
         assertEquals(emptyList<String>(), CharacterRepository.list().map { it.id })
+        assertEquals(null, CharacterRepository.primaryCharacter())
         // 用户主动恢复时不受播种标记限制。
         CharacterRepository.restoreDefaultCharacters()
-        assertEquals(
-            setOf("小满", "蓝色大肥鱼"),
-            CharacterRepository.list().map { it.card.name }.toSet(),
-        )
+        assertEquals(listOf("蓝色大肥鱼"), CharacterRepository.list().map { it.card.name })
+        assertEquals("蓝色大肥鱼", CharacterRepository.primaryCharacter()?.card?.name)
     }
 
     @Test
@@ -90,11 +88,30 @@ class CharacterRepositoryTest {
             setOf("小满", "蓝色大肥鱼"),
             CharacterRepository.list().map { it.card.name }.toSet(),
         )
-        val fish = CharacterRepository.list().single { it.card.name == "蓝色大肥鱼" }
+        assertEquals("蓝色大肥鱼", CharacterRepository.primaryCharacter()?.card?.name)
+        val fish = CharacterRepository.primaryCharacter()!!
         CharacterRepository.delete(fish.id)
         CharacterRepository.ensureDefaultCharacter()
         assertEquals(listOf("小满"), CharacterRepository.list().map { it.card.name })
+        assertEquals(null, CharacterRepository.primaryCharacter())
         assertTrue(CharacterRepository.get(builtIn.id) != null)
+    }
+
+    @Test
+    fun renamedBlueFishIsStillTrackedByItsBuiltInTag() = runBlocking {
+        context.getSharedPreferences("eta_roleplay", 0).edit()
+            .putBoolean("default_character_seeded", true)
+            .commit()
+        val renamed = CharacterRepository.create(
+            CharacterCardCodec.create("我的鱼").withEdits(
+                creatorNotes = "XBing 内置角色：蓝色大肥鱼。",
+                tags = listOf("蓝色大肥鱼"),
+                creator = "XBing",
+            ),
+        )
+        CharacterRepository.ensureDefaultCharacter()
+        assertEquals(renamed.id, CharacterRepository.primaryCharacter()?.id)
+        assertEquals(listOf("我的鱼"), CharacterRepository.list().map { it.card.name })
     }
 
     @Test

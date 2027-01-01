@@ -43,9 +43,12 @@ private data class UpdateLogRelease(
 private val UPDATE_LOG_RELEASES = listOf(
     UpdateLogRelease(
         version = "0.0.17",
-        fixes = emptyList(),
+        fixes = listOf(
+            R.string.update_log_fix_single_roleplay,
+        ),
         features = listOf(
             R.string.update_log_add_3d_brand_icon,
+            R.string.update_log_add_beginner_home,
         ),
     ),
     UpdateLogRelease(

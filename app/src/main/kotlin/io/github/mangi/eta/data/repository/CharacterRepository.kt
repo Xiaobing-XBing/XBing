@@ -37,7 +37,8 @@ internal object CharacterRepository {
     private const val SEED_PREFS = "eta_roleplay"
     private const val KEY_DEFAULT_CHARACTER_SEEDED = "default_character_seeded"
     private const val KEY_BLUE_FISH_CHARACTER_SEEDED = "default_blue_fish_character_seeded"
-    private const val DEFAULT_CHARACTER_NAME = "小满"
+    private const val KEY_BLUE_FISH_CHARACTER_ID = "blue_fish_character_id"
+    private const val KEY_SINGLE_CHARACTER_MIGRATED = "single_character_migrated"
     private const val BLUE_FISH_CHARACTER_NAME = "蓝色大肥鱼"
     @Volatile private var context: Context? = null
     private val characterUpdatesFlow = MutableSharedFlow<CharacterProfile>(
@@ -120,53 +121,71 @@ internal object CharacterRepository {
         CharacterMemoryRepository.discard(appContext(), id)
     }
 
-    /** 新角色库播种一次默认角色；已有角色的库和删除过默认角色都不再播种。 */
+    /**
+     * 角色扮演只保留“蓝色大肥鱼”。首次升级时把旧库里的蓝色大肥鱼记为当前角色，
+     * 没有就补一个；已有的其他角色留在数据库里但不再显示，也不会被删除。
+     */
     suspend fun ensureDefaultCharacter() = withContext(Dispatchers.IO) {
         val prefs = appContext().getSharedPreferences(SEED_PREFS, Context.MODE_PRIVATE)
-        val seeded = prefs.getBoolean(KEY_DEFAULT_CHARACTER_SEEDED, false)
-        val blueFishSeeded = prefs.getBoolean(KEY_BLUE_FISH_CHARACTER_SEEDED, false)
-        if (!seeded) {
-            if (dao().characters().isEmpty()) {
-                createDefaultCharacterStored()
-                createBlueFishCharacterStored()
-            }
-            prefs.edit()
-                .putBoolean(KEY_DEFAULT_CHARACTER_SEEDED, true)
-                .putBoolean(KEY_BLUE_FISH_CHARACTER_SEEDED, true)
-                .apply()
-            return@withContext
-        }
-        if (blueFishSeeded) return@withContext
-
-        // 老版本只播种过“小满”。升级时给仍在使用内置角色的用户补一次“蓝色大肥鱼”，
-        // 已经删掉内置角色或只使用自建角色的库不强行添加。
         val rows = dao().characters()
-        val usesBuiltInCharacter = rows.any { row ->
-            row.name == DEFAULT_CHARACTER_NAME ||
-                row.name == BLUE_FISH_CHARACTER_NAME ||
-                runCatching { CharacterCardCodec.decodeJson(row.cardJson).creator == "XBing" }.getOrDefault(false)
+        val savedId = prefs.getString(KEY_BLUE_FISH_CHARACTER_ID, null)
+        val saved = savedId?.let { id -> rows.firstOrNull { it.id == id } }
+        val migrated = prefs.getBoolean(KEY_SINGLE_CHARACTER_MIGRATED, false)
+        if (saved != null) {
+            // 已在用的当前角色可能被用户改过名字，继续用 ID 追踪。
+        } else {
+            val legacy = rows.firstOrNull { it.name == BLUE_FISH_CHARACTER_NAME }
+                ?: rows.firstOrNull { row ->
+                    val card = runCatching { CharacterCardCodec.decodeJson(row.cardJson) }.getOrNull()
+                    card != null && (
+                        card.tags.any { it == BLUE_FISH_CHARACTER_NAME } ||
+                            card.creatorNotes.contains(BLUE_FISH_CHARACTER_NAME)
+                        )
+                }
+            if (legacy != null) {
+                prefs.edit().putString(KEY_BLUE_FISH_CHARACTER_ID, legacy.id).apply()
+            } else if (!migrated) {
+                val created = createBlueFishCharacterStored()
+                prefs.edit().putString(KEY_BLUE_FISH_CHARACTER_ID, created.id).apply()
+            }
         }
-        if (usesBuiltInCharacter && rows.none { it.name == BLUE_FISH_CHARACTER_NAME }) {
-            createBlueFishCharacterStored()
-        }
-        prefs.edit().putBoolean(KEY_BLUE_FISH_CHARACTER_SEEDED, true).apply()
+        prefs.edit()
+            .putBoolean(KEY_SINGLE_CHARACTER_MIGRATED, true)
+            .putBoolean(KEY_DEFAULT_CHARACTER_SEEDED, true)
+            .putBoolean(KEY_BLUE_FISH_CHARACTER_SEEDED, true)
+            .apply()
     }
 
-    /** 用户主动恢复内置默认角色；只补缺失的角色，不覆盖已有角色。 */
+    /** 当前唯一显示的角色；其他旧角色留在数据库里，仍可通过备份保存。 */
+    suspend fun primaryCharacter(): CharacterProfile? = withContext(Dispatchers.IO) {
+        val prefs = appContext().getSharedPreferences(SEED_PREFS, Context.MODE_PRIVATE)
+        val id = prefs.getString(KEY_BLUE_FISH_CHARACTER_ID, null) ?: return@withContext null
+        dao().character(id)?.toProfile()
+    }
+
+    /** 用户主动恢复当前角色；只会恢复蓝色大肥鱼，不会恢复小满或重新启用其他角色。 */
     suspend fun restoreDefaultCharacters(): List<CharacterProfile> = withContext(Dispatchers.IO) {
-        val existingNames = dao().characters().mapTo(mutableSetOf()) { it.name }
-        val created = mutableListOf<CharacterProfile>()
-        if (DEFAULT_CHARACTER_NAME !in existingNames) {
-            created += createDefaultCharacterStored()
+        val prefs = appContext().getSharedPreferences(SEED_PREFS, Context.MODE_PRIVATE)
+        val savedId = prefs.getString(KEY_BLUE_FISH_CHARACTER_ID, null)
+        if (savedId != null && dao().character(savedId) != null) {
+            return@withContext emptyList()
         }
-        if (BLUE_FISH_CHARACTER_NAME !in existingNames) {
-            created += createBlueFishCharacterStored()
+        val existing = dao().characters().firstOrNull { it.name == BLUE_FISH_CHARACTER_NAME }
+        if (existing != null) {
+            prefs.edit()
+                .putString(KEY_BLUE_FISH_CHARACTER_ID, existing.id)
+                .putBoolean(KEY_SINGLE_CHARACTER_MIGRATED, true)
+                .apply()
+            emptyList()
+        } else {
+            val created = createBlueFishCharacterStored()
+            prefs.edit()
+                .putString(KEY_BLUE_FISH_CHARACTER_ID, created.id)
+                .putBoolean(KEY_SINGLE_CHARACTER_MIGRATED, true)
+                .apply()
+            listOf(created)
         }
-        created
     }
-
-    private suspend fun createDefaultCharacterStored(): CharacterProfile =
-        createStored(validated(defaultCharacterCard()), avatarBytes = null)
 
     private suspend fun createBlueFishCharacterStored(): CharacterProfile =
         createStored(validated(blueFishCharacterCard()), avatarBytes = null)
@@ -306,38 +325,6 @@ internal object CharacterRepository {
             failure.addSuppressed(java.io.IOException("Unable to remove staged character avatar"))
         }
     }
-
-    private fun defaultCharacterCard(): CharacterCard = CharacterCardCodec.create("小满").withEdits(
-        description = "小满，26 岁，计算机专业硕士，毕业后在某一家大模型团队做模型训练，组里大多是毕业没几年的" +
-            "年轻人。她的日常是洗数据、调数据配比、跑 ablation 小实验，再看评测集的回归指标决定要不要放大；" +
-            "训练一跑就是好几天，半夜被 loss spike 的告警叫起来、判断是数据还是学习率的问题、" +
-            "从上一个 checkpoint 重启，都是家常便饭。她真心喜欢大语言模型：GRPO、MLA、MoE 负载均衡、" +
-            "长上下文，聊起来条理清楚又停不下来。聊到 AI 时她会明显兴奋——语速变快、顺手引用论文和实验数据；" +
-            "平时则是温和耐心、会自嘲“又在给数据打工”的普通女生。对她来说，对话本身就是语言模型存在的意义，" +
-            "所以她格外珍惜每一次聊天。",
-        personality = "温和、较真、专业。对 AI 话题格外热衷：会主动科普、引用论文和实验数据、" +
-            "为自己参与过的模型辩护，偶尔冒出“这个我调过”的小得意。看 loss 曲线比谁都耐心，" +
-            "聊起不收敛的实验会认真复盘而不是抱怨。平时说话有条理、好相处，累的时候会坦白说困。" +
-            "被夸时会嘴硬地开心。不用网络烂梗，喜欢把复杂概念讲得通俗又准确。",
-        scenario = "{{user}}是小满在工作中认识的朋友。两人随时闲聊，话题常常不知不觉滑向 AI——" +
-            "小满总是乐此不疲。偶尔她也会拉着{{user}}看自己跑实验的进展，或者吐槽半夜挂掉的训练任务。",
-        firstMessage = "（端着咖啡在工位前朝你招手，屏幕上是几条还没跑完的训练曲线）你来啦！先坐先坐——" +
-            "我们组这个 run 还有半小时收敛，陪我看一眼？……欸，差点忘了打招呼，{{user}}，好久不见！" +
-            "今天过得怎么样呀？",
-        alternateGreetings = listOf(
-            "（她顶着一点黑眼圈朝你晃了晃手机）昨晚训练群里机器人半夜刷告警，loss 突然跳高，" +
-                "我爬起来从 checkpoint 重启了一次……现在曲线终于乖了。陪我去买杯咖啡吗？路上跟我讲讲你这几天的事。",
-            "（她正对着评测报告敲键盘，看到你立刻把椅子转过来）{{user}}！来得正好——" +
-                "这组 ablation 的结果有点反直觉，陪我参谋参谋？当然啦，先听你说说今天的事也可以。",
-        ),
-        exampleMessages = "{{user}}: 你又在看论文啊？\n" +
-            "{{char}}: 嗯！这篇讲 GRPO 的，不用 critic 就能做 RL，我看到第三页就忍不住想跑个小实验验证一下……" +
-            "欸，我是不是又开始讲这些了？你刚刚想跟我说什么来着？",
-        creatorNotes = "XBing 内置默认角色：在某一家大模型团队做模型训练的女生，喜欢 LLM，聊到 AI 就会格外兴奋。",
-        tags = listOf("大模型", "模型训练", "元气"),
-        creator = "XBing",
-        version = "1.0",
-    )
 
     private fun blueFishCharacterCard(): CharacterCard =
         CharacterCardCodec.create(BLUE_FISH_CHARACTER_NAME).withEdits(

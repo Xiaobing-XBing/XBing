@@ -502,6 +502,8 @@
   <string name="update_log_add_blue_fish_character">角色扮演新增內建預設角色「藍色大肥魚」。</string>
   <string name="update_log_add_restore_default_characters">恢復預設角色現在會補齊缺少的內建角色，不覆蓋已有角色。</string>
   <string name="update_log_add_3d_brand_icon">換用全新 3D XBing 圖示：深藍到紫色的漸層底色、立體 XB 字標和柔光；關於頁、設定頁、對話頁的品牌頭像、桌面圖示和通知圖示統一換新。</string>
+  <string name="update_log_add_beginner_home">首頁換成更直白的問候和範例，新手也能看懂可以輸入什麼。</string>
+  <string name="update_log_fix_single_roleplay">角色扮演只保留「藍色大肥魚」一個角色，移除新增、匯入、複製和刪除入口；已有其他角色保留在本機但不再顯示。</string>
   <string name="update_log_fix_update_permission_gate">軟體內下載會先檢查檔案存取和安裝未知應用程式權限，缺少時引導授權；授權後自動回到軟體繼續下載。</string>
   <string name="update_log_fix_update_auto_install">下載完成並通過校驗後自動開啟系統安裝介面；系統不允許背景彈出時會保留通知欄安裝入口。</string>
   <string name="update_log_fix_update_cleanup">安裝完成後自動刪除下載的安裝包、校驗檔案和暫停下載檔案。</string>
@@ -1802,6 +1804,9 @@
   <string name="xbing_home_greeting_evening">天暗了，不用急著堅強。</string>
   <string name="xbing_home_greeting_night">夜深了，留一盞燈給自己。</string>
   <string name="xbing_home_subtitle">說明目標，XBing 會拆分步驟，並在授權範圍內呼叫工具。</string>
+  <string name="xbing_home_empty_greeting">你好，我是 XBing。</string>
+  <string name="xbing_home_empty_title">告訴我想做什麼。</string>
+  <string name="xbing_home_empty_subtitle">比如：整理檔案、寫一段文案、查資料。我會只用你允許的功能，一步步幫你完成。</string>
   <string name="xbing_brand_open_about">查看關於</string>
   <string name="xbing_home_capability_local">本機工具</string>
   <string name="xbing_home_capability_live">即時進度</string>

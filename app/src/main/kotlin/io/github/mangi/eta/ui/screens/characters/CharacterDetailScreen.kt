@@ -106,7 +106,6 @@ internal fun CharacterDetailScreen(
     onStart: (RoleplayBinding, String) -> Unit,
 ) {
     var showCompatibility by rememberSaveable(id) { mutableStateOf(false) }
-    var showDeleteConfirm by rememberSaveable(id) { mutableStateOf(false) }
     var preview by remember(id) { mutableStateOf<CharacterTextPreview?>(null) }
     var retainedPreview by remember(id) { mutableStateOf<CharacterTextPreview?>(null) }
     if (preview != null) retainedPreview = preview
@@ -134,7 +133,6 @@ internal fun CharacterDetailScreen(
     val editCharacterTitle = stringResource(R.string.character_action_edit)
     val memoryTitle = stringResource(R.string.character_memory_title)
     val memorySummary = stringResource(R.string.character_detail_memory_summary)
-    val duplicateTitle = stringResource(R.string.character_action_duplicate)
     val exportPngTitle = stringResource(R.string.character_action_export_png)
     val exportJsonTitle = stringResource(R.string.character_action_export_json)
     val compatibilityTitle = stringResource(R.string.character_detail_compatibility_title)
@@ -145,11 +143,6 @@ internal fun CharacterDetailScreen(
             store.compatibilityWarnings.size,
         )
     } else ""
-    val deleteCharacterTitle = stringResource(R.string.character_action_delete)
-    val deleteConfirmText = stringResource(R.string.action_delete)
-    val deleteMessage = profile?.let {
-        stringResource(R.string.character_delete_confirm_message, it.card.name)
-    }.orEmpty()
     val activePreview = preview ?: retainedPreview
     val activePreviewTitle = activePreview?.title?.resolve().orEmpty()
 
@@ -158,24 +151,6 @@ internal fun CharacterDetailScreen(
         onBack = onBack,
         compactTitle = true,
         overlay = {
-            GlassDialog(
-                show = showDeleteConfirm && profile != null,
-                backdrop = currentGlassOverlayBackdrop(),
-                title = deleteCharacterTitle,
-                summary = deleteMessage,
-                onDismissRequest = { showDeleteConfirm = false },
-            ) {
-                DialogActions(
-                    confirmText = deleteConfirmText,
-                    destructive = true,
-                    confirmEnabled = !store.busy && profile != null,
-                    onCancel = { showDeleteConfirm = false },
-                    onConfirm = {
-                        showDeleteConfirm = false
-                        store.delete(id) { onBack() }
-                    },
-                )
-            }
             ItemDescriptionDialog(
                 show = preview != null,
                 title = activePreviewTitle,
@@ -268,9 +243,6 @@ internal fun CharacterDetailScreen(
                 ArrowPreference(title = memoryTitle, summary = memorySummary, onClick = {
                     onNavigate(AppRoute.CharacterMemory(id))
                 })
-                ArrowPreference(title = duplicateTitle, enabled = !store.busy, onClick = {
-                    store.duplicate(id) { onNavigate(AppRoute.CharacterDetail(it)) }
-                })
                 ArrowPreference(
                     title = exportPngTitle,
                     enabled = !store.busy,
@@ -306,20 +278,6 @@ internal fun CharacterDetailScreen(
                         }
                     }
                 }
-            }
-        }
-        item(key = "danger") {
-            Card(
-                modifier = Modifier
-                    .padding(horizontal = 12.dp)
-                    .padding(bottom = 12.dp),
-            ) {
-                ArrowPreference(
-                    title = deleteCharacterTitle,
-                    titleColor = BasicComponentDefaults.titleColor(color = MiuixTheme.colorScheme.error),
-                    enabled = !store.busy,
-                    onClick = { showDeleteConfirm = true },
-                )
             }
         }
     }
