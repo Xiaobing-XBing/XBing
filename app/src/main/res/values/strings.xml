@@ -449,7 +449,7 @@
   <string name="about_section_author">Author</string>
   <string name="about_author_homepage_title">Kuaishou · Xiaobing</string>
   <string name="about_author_homepage_summary">Tap to open the Xiaobing homepage</string>
-  <string name="about_update_channel_title">Xiaobing update channel</string>
+  <string name="about_update_channel_title">XBing Update Group</string>
   <string name="about_update_channel_summary">QQ channel</string>
   <string name="about_update_log_title">Update details</string>
   <string name="about_update_log_summary">View the update log and version history</string>
@@ -507,6 +507,8 @@
   <string name="update_log_add_dynamic_about_background">About XBing now has an animated color background; the logo fades and shrinks while scrolling, and the page supports scroll bounce.</string>
   <string name="update_log_add_blue_fish_character">Roleplay now includes a built-in default character, “Big Blue Fish” (Blue Fat Fish).</string>
   <string name="update_log_add_restore_default_characters">Restoring default characters now fills in missing built-in characters without overwriting existing ones.</string>
+  <string name="update_log_fix_restore_about_font">Restored the About page list text to the size used before 0.1.4.</string>
+  <string name="update_log_fix_update_group_name">Renamed the update channel entry on the About page to XBing Update Group.</string>
   <string name="update_log_fix_lavender_palette">Switched the overall palette to a blue-purple lavender look that matches the new icon.</string>
   <string name="update_log_fix_about_list_font">Enlarged the title and summary text on the About page list for easier reading.</string>
   <string name="update_log_add_3d_brand_icon">New 3D XBing icon with a deep-blue to purple gradient, 3D XB lettering, and soft glow; the About, settings, and chat brand marks, launcher icon, and notification icon now share it.</string>

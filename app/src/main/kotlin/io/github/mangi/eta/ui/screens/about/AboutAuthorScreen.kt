@@ -52,20 +52,16 @@ import io.github.mangi.eta.R
 import io.github.mangi.eta.ui.app.LocalAppearanceSettings
 import io.github.mangi.eta.ui.components.effect.BgEffectBackground
 import io.github.mangi.eta.ui.components.TopBarBackButton
-import io.github.mangi.eta.ui.components.rememberSymbolPainter
 import io.github.mangi.eta.ui.layout.WidePageContent
 import io.github.mangi.eta.ui.layout.horizontalCutoutPadding
 import kotlinx.coroutines.launch
-import top.yukonga.miuix.kmp.basic.BasicComponent
-import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.glass.GlassCard
 import top.yukonga.miuix.kmp.glass.GlassCardDefaults
 import top.yukonga.miuix.kmp.glass.GlassTopAppBar
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.ChevronForward
 import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
+import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.overScrollVertical
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
@@ -408,7 +404,7 @@ private fun AboutLinksCard(
             contentColor = colors.onSurface,
         ),
     ) {
-        AboutLinkRow(
+        ArrowPreference(
             title = if (checking) {
                 stringResource(R.string.about_check_update_checking)
             } else {
@@ -417,77 +413,31 @@ private fun AboutLinksCard(
             onClick = onCheckUpdate,
             enabled = !checking,
         )
-        AboutLinkRow(
+        ArrowPreference(
             title = stringResource(R.string.about_update_log_title),
             onClick = onOpenUpdateLog,
         )
-        AboutLinkRow(
+        ArrowPreference(
             title = stringResource(R.string.about_source_repo_title),
             onClick = onOpenSource,
         )
-        AboutLinkRow(
+        ArrowPreference(
             title = stringResource(R.string.about_third_party_title),
             onClick = onOpenThirdParty,
         )
-        AboutLinkRow(
+        ArrowPreference(
             title = stringResource(R.string.about_license_title),
             onClick = onOpenLicense,
         )
-        AboutLinkRow(
+        ArrowPreference(
             title = stringResource(R.string.about_update_channel_title),
             summary = stringResource(R.string.about_update_channel_summary),
             onClick = onOpenChannel,
         )
-        AboutLinkRow(
+        ArrowPreference(
             title = stringResource(R.string.about_author_homepage_title),
             onClick = onOpenAuthor,
         )
-    }
-}
-
-/** 关于页链接行：相对 Miuix 默认行加大标题与说明字号，读起来更轻松。 */
-@Composable
-private fun AboutLinkRow(
-    title: String,
-    summary: String? = null,
-    onClick: () -> Unit,
-    enabled: Boolean = true,
-) {
-    val colors = MiuixTheme.colorScheme
-    BasicComponent(
-        onClick = if (enabled) onClick else null,
-        enabled = enabled,
-        endActions = {
-            Icon(
-                painter = rememberSymbolPainter(MiuixIcons.Symbol.ChevronForward),
-                contentDescription = null,
-                modifier = Modifier
-                    .size(21.dp)
-                    .align(Alignment.CenterVertically),
-                tint = colors.onSurfaceVariantSummary,
-            )
-        },
-    ) {
-        Text(
-            text = title,
-            style = MiuixTheme.textStyles.headline1.copy(
-                fontSize = 19.sp,
-                lineHeight = 26.sp,
-                fontWeight = FontWeight.Medium,
-            ),
-            color = if (enabled) colors.onSurface else colors.disabledOnSurface,
-        )
-        if (!summary.isNullOrBlank()) {
-            Spacer(Modifier.height(3.dp))
-            Text(
-                text = summary,
-                style = MiuixTheme.textStyles.footnote1.copy(
-                    fontSize = 15.sp,
-                    lineHeight = 21.sp,
-                ),
-                color = colors.onSurfaceVariantSummary,
-            )
-        }
     }
 }
 

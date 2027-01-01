@@ -455,7 +455,7 @@
   <string name="about_section_author">作者</string>
   <string name="about_author_homepage_title">快手 · 小丙</string>
   <string name="about_author_homepage_summary">点击前往小丙的主页</string>
-  <string name="about_update_channel_title">小丙更新频道</string>
+  <string name="about_update_channel_title">XBing更新群</string>
   <string name="about_update_channel_summary">QQ 频道</string>
   <string name="about_update_log_title">更新内容</string>
   <string name="about_update_log_summary">查看更新记录与历史版本</string>
@@ -513,6 +513,8 @@
   <string name="update_log_add_dynamic_about_background">关于页加入动态渐变背景，滚动时图标和名称会淡出缩小，并支持回弹滑动。</string>
   <string name="update_log_add_blue_fish_character">角色扮演新增内置默认角色“蓝色大肥鱼”。</string>
   <string name="update_log_add_restore_default_characters">恢复默认角色现在会补齐缺失的内置角色，不覆盖已有角色。</string>
+  <string name="update_log_fix_restore_about_font">关于页列表字号恢复 0.1.4 之前的设置。</string>
+  <string name="update_log_fix_update_group_name">关于页更新频道入口名称改为“XBing更新群”。</string>
   <string name="update_log_fix_lavender_palette">全局配色跟随新图标改为蓝紫、薰衣草色系，整体更梦幻。</string>
   <string name="update_log_fix_about_list_font">关于页列表的标题和说明字号调大，读起来更轻松。</string>
   <string name="update_log_add_3d_brand_icon">换用全新 3D XBing 图标：深蓝到紫色的渐变底色、立体 XB 字标和柔光；关于页、设置页、对话页的品牌头像、桌面图标和通知图标统一换新。</string>
