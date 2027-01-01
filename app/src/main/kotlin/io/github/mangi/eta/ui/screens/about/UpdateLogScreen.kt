@@ -45,6 +45,7 @@ private val UPDATE_LOG_RELEASES = listOf(
         version = "0.0.17",
         fixes = listOf(
             R.string.update_log_fix_single_roleplay,
+            R.string.update_log_fix_qq_channel,
         ),
         features = listOf(
             R.string.update_log_add_3d_brand_icon,

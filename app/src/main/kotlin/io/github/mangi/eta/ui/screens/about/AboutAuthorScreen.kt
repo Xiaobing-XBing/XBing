@@ -66,10 +66,10 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.overScrollVertical
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 
-/** 快手、Telegram 频道和 GitHub 仓库只作为点击跳转，不在页面上展示地址。 */
+/** 快手、QQ 频道和 GitHub 仓库只作为点击跳转，不在页面上展示地址。 */
 private const val AUTHOR_HOME_URL =
     "https://v.m.chenzhongtech.com/fw/user/Xiaobing--520?cc=share_qqms&followRefer=151&shareMethod=CARD&kpn=KUAISHOU&subBiz=PROFILE&shareId=19220743245467&shareToken=X-92qAaDp6zQ6BL7&shareResourceType=PROFILE_SELF&shareMode=APP&efid=3xhf97jba8mfb5q&originShareId=19220743245467&appType=21&shareObjectId=4715626181&shareUrlOpened=0&timestamp=1798340803522&qq_aio_chat_type=2"
-private const val UPDATE_CHANNEL_URL = "https://t.me/XBzzZZzz666"
+private const val UPDATE_CHANNEL_URL = "https://pd.qq.com/s/cjvavqydhp?b=9"
 private const val THIRD_PARTY_NOTICES_URL =
     "https://github.com/Xiaobing-XBing/XBing/blob/main/docs/THIRD_PARTY_NOTICES.md"
 

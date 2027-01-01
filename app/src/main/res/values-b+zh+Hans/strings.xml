@@ -456,7 +456,7 @@
   <string name="about_author_homepage_title">快手 · 小丙</string>
   <string name="about_author_homepage_summary">点击前往小丙的主页</string>
   <string name="about_update_channel_title">小丙更新频道</string>
-  <string name="about_update_channel_summary">@XBzzZZzz666</string>
+  <string name="about_update_channel_summary">QQ 频道</string>
   <string name="about_update_log_title">更新内容</string>
   <string name="about_update_log_summary">查看更新记录与历史版本</string>
   <string name="about_github_releases_title">GitHub 更新</string>
@@ -516,6 +516,7 @@
   <string name="update_log_add_3d_brand_icon">换用全新 3D XBing 图标：深蓝到紫色的渐变底色、立体 XB 字标和柔光；关于页、设置页、对话页的品牌头像、桌面图标和通知图标统一换新。</string>
   <string name="update_log_add_beginner_home">首页改成更直白的问候和示例，新手也能看懂可以输入什么。</string>
   <string name="update_log_fix_single_roleplay">角色扮演只保留“蓝色大肥鱼”一个角色，移除新建、导入、复制和删除入口；已有其他角色保留在本地但不再显示。</string>
+  <string name="update_log_fix_qq_channel">关于页的更新频道入口改为小丙 QQ 频道。</string>
   <string name="update_log_fix_update_permission_gate">软件内下载会先检查文件访问和安装未知应用权限，缺少时引导授权；授权后自动回到软件继续下载。</string>
   <string name="update_log_fix_update_auto_install">下载完成并通过校验后自动打开系统安装界面；系统不允许后台弹出时会保留通知栏安装入口。</string>
   <string name="update_log_fix_update_cleanup">安装完成后自动删除下载的安装包、校验文件和临时下载文件。</string>

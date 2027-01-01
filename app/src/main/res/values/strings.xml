@@ -450,7 +450,7 @@
   <string name="about_author_homepage_title">Kuaishou · Xiaobing</string>
   <string name="about_author_homepage_summary">Tap to open the Xiaobing homepage</string>
   <string name="about_update_channel_title">Xiaobing update channel</string>
-  <string name="about_update_channel_summary">@XBzzZZzz666</string>
+  <string name="about_update_channel_summary">QQ channel</string>
   <string name="about_update_log_title">Update details</string>
   <string name="about_update_log_summary">View the update log and version history</string>
   <string name="about_github_releases_title">GitHub releases</string>
@@ -510,6 +510,7 @@
   <string name="update_log_add_3d_brand_icon">New 3D XBing icon with a deep-blue to purple gradient, 3D XB lettering, and soft glow; the About, settings, and chat brand marks, launcher icon, and notification icon now share it.</string>
   <string name="update_log_add_beginner_home">The home screen now has a simpler greeting and clear examples, so new users can see what to type.</string>
   <string name="update_log_fix_single_roleplay">Roleplay now keeps only one character, Big Blue Fish, and removes the create, import, duplicate, and delete entries. Other characters stay on the device but are hidden.</string>
+  <string name="update_log_fix_qq_channel">The update channel entry on the About page now opens the Xiaobing QQ channel.</string>
   <string name="update_log_fix_update_permission_gate">In-app downloads now check file access and install-unknown-apps permission first, guide you to grant them, and start downloading automatically after you return.</string>
   <string name="update_log_fix_update_auto_install">After a verified download, XBing opens the system installer automatically; if Android blocks background launches, the notification remains available.</string>
   <string name="update_log_fix_update_cleanup">After installation, the downloaded APK, checksum file, and temporary download files are removed automatically.</string>

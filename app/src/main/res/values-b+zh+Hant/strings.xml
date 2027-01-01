@@ -444,7 +444,7 @@
   <string name="about_author_homepage_title">快手 · 小丙</string>
   <string name="about_author_homepage_summary">點擊前往小丙的主頁</string>
   <string name="about_update_channel_title">小丙更新頻道</string>
-  <string name="about_update_channel_summary">@XBzzZZzz666</string>
+  <string name="about_update_channel_summary">QQ 頻道</string>
   <string name="about_update_log_title">更新內容</string>
   <string name="about_update_log_summary">查看更新記錄與歷史版本</string>
   <string name="about_github_releases_title">GitHub 更新</string>
@@ -504,6 +504,7 @@
   <string name="update_log_add_3d_brand_icon">換用全新 3D XBing 圖示：深藍到紫色的漸層底色、立體 XB 字標和柔光；關於頁、設定頁、對話頁的品牌頭像、桌面圖示和通知圖示統一換新。</string>
   <string name="update_log_add_beginner_home">首頁換成更直白的問候和範例，新手也能看懂可以輸入什麼。</string>
   <string name="update_log_fix_single_roleplay">角色扮演只保留「藍色大肥魚」一個角色，移除新增、匯入、複製和刪除入口；已有其他角色保留在本機但不再顯示。</string>
+  <string name="update_log_fix_qq_channel">關於頁的更新頻道入口改為小丙 QQ 頻道。</string>
   <string name="update_log_fix_update_permission_gate">軟體內下載會先檢查檔案存取和安裝未知應用程式權限，缺少時引導授權；授權後自動回到軟體繼續下載。</string>
   <string name="update_log_fix_update_auto_install">下載完成並通過校驗後自動開啟系統安裝介面；系統不允許背景彈出時會保留通知欄安裝入口。</string>
   <string name="update_log_fix_update_cleanup">安裝完成後自動刪除下載的安裝包、校驗檔案和暫停下載檔案。</string>
