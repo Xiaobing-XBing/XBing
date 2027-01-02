@@ -80,4 +80,48 @@ class AgentChatTimelineEntriesTest {
         assertEquals(3, entries.size)
         assertEquals(1, messages.workSummary().thinkingCount)
     }
+
+    @Test
+    fun workProcessDisappearsOnceTheSameTurnHasAnAnswer() {
+        val entries = listOf(
+            UserMessageUi("user", "问题"),
+            ThinkingMessageUi("think", "思考", isStreaming = false),
+            AgentMessageUi("answer", "最终回答"),
+        ).toTimelineEntries().withoutAnsweredWorkProcesses()
+
+        assertEquals(listOf("user", "answer"), entries.map { it.key })
+    }
+
+    @Test
+    fun workProcessAfterAnEarlierAnswerStaysUntilItsOwnAnswer() {
+        val entries = listOf(
+            UserMessageUi("user", "问题"),
+            AgentMessageUi("first-answer", "第一次回答"),
+            ThinkingMessageUi("think", "继续思考", isStreaming = true),
+        ).toTimelineEntries().withoutAnsweredWorkProcesses()
+
+        assertEquals(listOf("user", "first-answer", "work-think"), entries.map { it.key })
+    }
+
+    @Test
+    fun workProcessWithoutAnAnswerIsKept() {
+        val entries = listOf(
+            UserMessageUi("user", "问题"),
+            ThinkingMessageUi("think", "思考", isStreaming = false),
+        ).toTimelineEntries().withoutAnsweredWorkProcesses()
+
+        assertEquals(listOf("user", "work-think"), entries.map { it.key })
+    }
+
+    @Test
+    fun laterUserMessageStopsAnAnswerFromHidingThePreviousTurnProcess() {
+        val entries = listOf(
+            UserMessageUi("user-1", "问题一"),
+            ThinkingMessageUi("think-1", "思考一", isStreaming = false),
+            UserMessageUi("user-2", "问题二"),
+            AgentMessageUi("answer-2", "回答二"),
+        ).toTimelineEntries().withoutAnsweredWorkProcesses()
+
+        assertEquals(listOf("user-1", "work-think-1", "user-2", "answer-2"), entries.map { it.key })
+    }
 }

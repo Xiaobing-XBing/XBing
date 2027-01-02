@@ -684,8 +684,12 @@ internal fun AgentConversationMessages(
         visibleMessages.toTimelineEntries(previous = timelineCache.entries)
     }
     SideEffect { timelineCache.entries = timelineEntries }
+    // 思考/工具过程只在生成中显示；本轮出现答案后整段收起，不再留下一行摘要。
+    val displayedTimelineEntries = remember(timelineEntries) {
+        timelineEntries.withoutAnsweredWorkProcesses()
+    }
     val activeWorkProcessKey = if (isStreaming) {
-        (timelineEntries.lastOrNull() as? AgentTimelineEntry.WorkProcess)?.key
+        (displayedTimelineEntries.lastOrNull() as? AgentTimelineEntry.WorkProcess)?.key
     } else {
         null
     }
@@ -995,7 +999,7 @@ internal fun AgentConversationMessages(
                     }
                 }
                 items(
-                    items = timelineEntries,
+                    items = displayedTimelineEntries,
                     key = { it.key },
                     contentType = { it.contentType() },
                 ) { entry ->
@@ -1236,6 +1240,27 @@ private fun AgentChatMessageUi.isWorkProcessMessage(): Boolean =
     this is ThinkingMessageUi ||
         this is ToolSummaryMessageUi ||
         (this is ToolActivityMessageUi && toolName != ImageGenToolCatalog.TOOL_NAME)
+
+/**
+ * 生成中保留工作过程；一旦同一轮后面出现正文答案，就把前面的过程整段隐藏，只留答案。
+ * 没有答案的轮次（被停止、报错、只有思考）仍保留过程，方便知道卡在哪一步。
+ */
+internal fun List<AgentTimelineEntry>.withoutAnsweredWorkProcesses(): List<AgentTimelineEntry> {
+    if (none { it is AgentTimelineEntry.WorkProcess }) return this
+    return filterIndexed { index, entry ->
+        if (entry !is AgentTimelineEntry.WorkProcess) return@filterIndexed true
+        var answered = false
+        for (next in subList(index + 1, size)) {
+            val message = (next as? AgentTimelineEntry.Message)?.message ?: continue
+            if (message is UserMessageUi) break
+            if (message is AgentMessageUi && message.content.isNotBlank()) {
+                answered = true
+                break
+            }
+        }
+        !answered
+    }
+}
 
 /**
  * 一轮对话（两条用户消息之间）里最后一条终态结果（Agent 正文或停止/报错等系统结果提示）

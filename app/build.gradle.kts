@@ -45,8 +45,8 @@ android {
         targetSdk = 37
         // versionCode 规则：yyyyMMdd + 两位当日序号（01 起），发版时手动递增；
         // 同名版本重发时也必须递增，才能让已安装设备收到软件内更新。
-        versionCode = 2027010113
-        versionName = "0.1.5"
+        versionCode = 2027010114
+        versionName = "0.1.6"
 
         ndk {
             // 同时过滤本地与依赖 AAR 的原生库，确保 APK 仅包含 ARM64。
